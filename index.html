@@ -12,6 +12,19 @@
 <link rel="icon" href="icon.svg">
 <link rel="apple-touch-icon" href="icon-512.png">
 <title>Caisse</title>
+<script>
+/* Diagnostic (écrit en JavaScript ancien pour fonctionner sur tous les iPad) :
+   si une erreur bloque l'appli, elle s'affiche à l'écran au lieu d'une page blanche. */
+(function(){var shown=false;
+  function box(msg){if(shown)return;shown=true;var go=function(){var d=document.createElement('div');
+    d.style.cssText='position:fixed;left:16px;right:16px;bottom:16px;z-index:99999;background:#b42318;color:#fff;padding:16px 18px;border-radius:14px;font:15px/1.4 -apple-system,sans-serif;white-space:pre-wrap;word-break:break-word';
+    d.textContent='La caisse n’a pas pu démarrer.\n'+msg+'\n\nAppareil : '+navigator.userAgent;document.body.appendChild(d)};
+    if(document.body)go();else document.addEventListener('DOMContentLoaded',go)}
+  window.onerror=function(m,src,l,c){box(m+' (ligne '+l+':'+c+')')};
+  window.addEventListener('unhandledrejection',function(e){var r=e.reason;box('Erreur : '+(r&&r.message||r))});
+  if(typeof structuredClone!=='function')window.structuredClone=function(o){return JSON.parse(JSON.stringify(o))};
+})();
+</script>
 <script>document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 /* Couleurs personnalisées : appliquées avant l'affichage pour éviter tout clignotement */
 function applyColors(){const r=document.documentElement,st=r.style,acc=localStorage.getItem('accent')||'#7c3aed',side=localStorage.getItem('sideStyle')||'auto',dark=r.dataset.theme==='dark';
