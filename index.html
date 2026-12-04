@@ -151,7 +151,8 @@ html[data-theme=dark] .btn.blue{color:var(--acc2)}
 .btn2.dan{background:var(--badSoft);color:var(--badTxt)}
 
 /* options produit */
-.og.subg{background:var(--accSoft);border-radius:22px;padding:14px 16px;margin:0 -4px}
+.og.subg{background:var(--accSoft);border-radius:22px;padding:14px 16px;margin:0;min-width:0}
+#optBody{overflow-x:hidden}
 .og h3{font-size:19px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:10px}
 .og h3 small{font-size:13px;color:var(--mut);font-weight:700;background:var(--surface2);padding:5px 11px;border-radius:999px}
 .og.need h3 small{color:var(--warnTxt);background:var(--warnSoft)}
@@ -782,8 +783,6 @@ function renderOptBody(){
   body.innerHTML=opt.groups.map(g=>{const rule=g.max===1?(g.min?'1 choix obligatoire':'1 choix au plus'):(g.min?`de ${g.min} à ${g.max} choix`:`jusqu'à ${g.max} choix`),sub=!opt.base.includes(g),s=opt.sel[g.id];
     return `<section class="og ${s.length<g.min?'need':''} ${sub?'subg':''}" data-g="${g.id}"><h3>${sub?'↳ ':''}${esc(g.name)}<small>${rule}</small></h3><div class="ochoices">${g.choices.map(ch=>`<button class="och ${ch.photo||ch.color?'img':''} ${s.includes(ch.id)?'on':''}" data-c="${ch.id}">${ch.photo?`<span class="oi"><img src="${ch.photo}" alt=""></span>`:ch.color?`<span class="oi dot" style="--d:${ch.color}"><i></i></span>`:''}<span class="onm">${esc(ch.name)}</span>${ch.price?`<small>+${fmt(ch.price)}</small>`:''}</button>`).join('')}</div></section>`}).join('');
   body.scrollTop=st;
-  const added=opt.groups.find(g=>prev.size&&!prev.has(g.id));
-  if(added)setTimeout(()=>body.querySelector(`[data-g="${added.id}"]`)?.scrollIntoView({block:'nearest',behavior:'smooth'}),50);
 }
 function optList(){const r=[];for(const g of opt.groups)for(const ch of g.choices)if(opt.sel[g.id].includes(ch.id))r.push({id:ch.id,name:ch.name,price:ch.price,group:g.name});return r}
 function updOpt(){const unit=opt.p.price+sum(optList().map(o=>o.price));$('#optQty').textContent=opt.qty;$('#optAdd').textContent='Ajouter · '+fmt(unit*opt.qty);$('#optAdd').disabled=opt.groups.some(g=>opt.sel[g.id].length<g.min)}
@@ -792,7 +791,15 @@ $('#optBody').onclick=e=>{const b=e.target.closest('.och');if(!b)return;const se
   else if(s.includes(id))s.splice(s.indexOf(id),1);
   else if(s.length>=g.max){toast(`Maximum ${g.max} choix pour « ${g.name} »`,true);return}
   else s.push(id);
-  renderOptBody();updOpt()};
+  renderOptBody();updOpt();
+  // Choix terminé pour ce groupe : on fait défiler jusqu'au groupe suivant.
+  if(opt.sel[g.id].length&&(g.max===1||opt.sel[g.id].length>=g.max))scrollNextGroup(g)};
+function scrollNextGroup(g){
+  const body=$('#optBody'),i=opt.groups.findIndex(x=>x.id===g.id),next=opt.groups.slice(i+1).find(x=>opt.sel[x.id].length<Math.max(x.min,1))||opt.groups[i+1];
+  const el=next&&body.querySelector(`[data-g="${next.id}"]`);
+  const top=el?body.scrollTop+el.getBoundingClientRect().top-body.getBoundingClientRect().top-8:body.scrollHeight; // dernier groupe : on descend jusqu'en bas
+  setTimeout(()=>body.scrollTo({top,behavior:'smooth'}),120);
+}
 $('#optMinus').onclick=()=>{if(opt.qty>1){opt.qty--;updOpt()}};
 $('#optPlus').onclick=()=>{opt.qty++;updOpt()};
 $('#optAdd').onclick=()=>{addToCart(opt.p,optList(),opt.qty);hide('#optModal')};
