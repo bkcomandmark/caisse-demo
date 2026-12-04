@@ -233,6 +233,7 @@ html[data-theme=dark] .cardpane b{color:var(--acc2)}
 .dbi{display:flex;align-items:center;gap:10px;font-size:36px;font-weight:800}
 .dfoot{display:flex;gap:14px;width:min(820px,100%);margin-top:16px}
 .dfoot .btn{min-height:88px;font-size:22px}
+.dfoot .dcancel{flex:0 0 auto;padding:0 26px;color:var(--badTxt)}
 .dfoot .btn:not(.pri),.pfoot .btn:not(.pri){background:var(--surface);box-shadow:var(--shadowS)}
 
 /* clients & fidélité */
@@ -875,6 +876,12 @@ $('#pValidate').onclick=()=>{
   cart=[];saveCart();renderCart();hide('#payScreen');showDone(o);
   if(s.autoPrint)printOrder(o);
 };
+// Annule une vente : reste dans l'historique (marquée annulée), exclue du CA, points du client corrigés.
+function cancelOrder(o){
+  o.cancelled=true;o.cancelledAt=new Date().toISOString();
+  const c=o.customerId&&D.customers.find(x=>x.id===o.customerId);if(c){c.points=Math.max(0,(c.points||0)-(o.pointsEarned||0)+(o.pointsUsed||0));save('customers')}
+  save('orders');toast('Vente annulée'+(c&&(o.pointsEarned||o.pointsUsed)?' · points du client corrigés':''));
+}
 function showDone(o){
   const br=breakdown(o.change);
   $('#doneScreen').innerHTML=`<div class="dcheck">${ic('check')}</div><div class="dnum">Commande n°${o.num} · ${fmt(o.total)} · ${o.method==='cash'?'Espèces':'Carte bancaire'}</div>
@@ -882,10 +889,16 @@ function showDone(o){
    ${o.method==='card'?`<div class="dlabel">PAIEMENT CARTE ACCEPTÉ</div>`
     :o.change?`<div class="dlabel">MONNAIE À RENDRE</div><div class="damount">${fmt(o.change)}</div><div class="dgiven">Reçu ${fmt(o.given)} — à rendre :</div><div class="dbreak">${br.map(([d,n])=>`<div class="dbi">${n} ×${money(d)}</div>`).join('')}</div>`
     :`<div class="dlabel">COMPTE JUSTE</div><div class="damount sm">Rien à rendre</div>`}
-   <div class="dfoot"><button class="btn" id="dPrint">${ic('print')} Imprimer le ticket</button><button class="btn pri" id="dNext">Nouvelle commande ${ic('arrow')}</button></div>`;
+   <div class="dfoot"><button class="btn dcancel" id="dCancel">${ic('undo')} Annuler</button><button class="btn" id="dPrint">${ic('print')} Imprimer le ticket</button><button class="btn pri" id="dNext">Nouvelle commande ${ic('arrow')}</button></div>`;
   show('#doneScreen');
   $('#dPrint').onclick=()=>printOrder(o);
   $('#dNext').onclick=()=>hide('#doneScreen');
+  $('#dCancel').onclick=()=>openModal('Annuler la commande n°'+o.num+' ?',
+    `<p>La vente de <b>${fmt(o.total)}</b> restera dans l’historique, marquée « annulée », et sera exclue du chiffre d’affaires.${o.method==='cash'&&o.given?` Pensez à rendre <b>${fmt(o.total)}</b> au client.`:''}${o.method==='card'?' Le remboursement carte se fait sur le terminal de paiement.':''}</p>
+     <p class="mut">« Annuler et corriger » remet les articles dans la commande pour la modifier puis l’encaisser à nouveau.</p>`,
+    [{label:'Retour'},
+     {label:'Annuler et corriger',fn:()=>{cancelOrder(o);cart=o.lines.map(l=>({key:l.pid+'|'+(l.options||[]).map(x=>x.id).join(','),...l}));saveCart();renderCart();hide('#doneScreen')}},
+     {label:'Annuler la vente',cls:'dan',fn:()=>{cancelOrder(o);hide('#doneScreen')}}]);
 }
 
 /* ----- Tickets & impression ----- */
@@ -1100,9 +1113,7 @@ function admHistory(el){
 function viewOrder(id){
   const o=D.orders.find(x=>x.id===id);
   openModal(`Commande n°${o.num} — ${dt(o.date)}`,`<div class="paper">${receiptHTML(o)}</div>`,[
-    ...(!o.cancelled&&!o.closureId?[{label:'Annuler la vente',cls:'dan',fn:()=>{if(!confirm('Annuler cette vente ? Elle restera dans l’historique, marquée « annulée », et sera exclue du chiffre d’affaires.'))return false;o.cancelled=true;o.cancelledAt=new Date().toISOString();
-      const c=o.customerId&&D.customers.find(x=>x.id===o.customerId);if(c){c.points=Math.max(0,(c.points||0)-(o.pointsEarned||0)+(o.pointsUsed||0));save('customers')}
-      save('orders');toast('Vente annulée'+(c&&(o.pointsEarned||o.pointsUsed)?' · points du client corrigés':''))}}]:[]),
+    ...(!o.cancelled&&!o.closureId?[{label:'Annuler la vente',cls:'dan',fn:()=>{if(!confirm('Annuler cette vente ? Elle restera dans l’historique, marquée « annulée », et sera exclue du chiffre d’affaires.'))return false;cancelOrder(o)}}]:[]),
     {label:'🖨 Réimprimer',cls:'blue',keep:true,fn:()=>printOrder(o)},{label:'Fermer',cls:'pri'}]);
 }
 function exportCSV(orders,name){
