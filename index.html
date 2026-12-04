@@ -25,6 +25,12 @@
   if(typeof structuredClone!=='function')window.structuredClone=function(o){return JSON.parse(JSON.stringify(o))};
 })();
 </script>
+<script>
+(function(){var h=document.documentElement,ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  function up(){var full=navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||!!(document.fullscreenElement||document.webkitFullscreenElement);
+    h.classList.toggle('sbar',ios&&full)}
+  up();document.addEventListener('fullscreenchange',up);document.addEventListener('webkitfullscreenchange',up);addEventListener('resize',up)})();
+</script>
 <script>document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
 /* Couleurs personnalisées : appliquées avant l'affichage pour éviter tout clignotement */
 function applyColors(){const r=document.documentElement,st=r.style,acc=localStorage.getItem('accent')||'#7c3aed',side=localStorage.getItem('sideStyle')||'auto',dark=r.dataset.theme==='dark';
@@ -69,11 +75,11 @@ html[data-theme=dark] .cat.on{background:var(--accSoft);color:#fff}
 #main{min-height:0;display:flex;flex-direction:column;padding:0 10px 0 22px}
 #mhead{display:flex;align-items:flex-end;justify-content:space-between;padding:12px 6px 16px;gap:12px}
 #catTitle{font-size:30px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:baseline;gap:12px}
-#catTitle small{font-size:15px;color:var(--mut);font-weight:600;letter-spacing:0}
+#catTitle small{white-space:nowrap;font-size:15px;color:var(--mut);font-weight:600;letter-spacing:0}
 .hright{display:flex;align-items:center;gap:10px}
 .hbtn{width:54px;height:54px;border-radius:18px;background:var(--surface);box-shadow:var(--shadowS);color:var(--txt);display:flex;align-items:center;justify-content:center;transition:transform .1s}
 .hbtn:active{transform:scale(.93)}
-#clock{margin-right:8px;color:var(--mut);font-weight:600;font-size:15px;text-align:right;line-height:1.3}
+#clock{white-space:nowrap;margin-right:8px;color:var(--mut);font-weight:600;font-size:15px;text-align:right;line-height:1.3}
 #clock b{display:block;color:var(--txt);font-size:22px;font-weight:800}
 #grid{flex:1;overflow-y:auto;padding:4px 6px 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:16px;align-content:start}
 .prod{position:relative;height:188px;border-radius:var(--r);background:var(--surface);box-shadow:var(--shadowS);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:14px 16px;text-align:left;overflow:hidden;transition:transform .1s,box-shadow .2s}
@@ -368,6 +374,12 @@ legend{float:left;width:100%;padding:4px 0 6px;font-weight:700;color:var(--mut);
 #kb .pad .ok{grid-row:span 2}
 #kb .pad .e{visibility:hidden}
 body.kb .overlay,body.kb .modal{bottom:var(--kbh,0)}
+
+/* iPad en plein écran / appli de l'écran d'accueil : la barre d'état (heure, Wi-Fi, batterie)
+   passe par-dessus la page, on lui réserve une marge en haut. */
+html.sbar #app{padding-top:max(calc(14px + env(safe-area-inset-top)),34px)}
+html.sbar .overlay{padding-top:max(env(safe-area-inset-top),26px)}
+html.sbar .modal{padding-top:max(24px,40px)}
 
 /* tablettes plus petites */
 @media (max-width:1100px){
