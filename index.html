@@ -58,7 +58,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);bac
 .cat:active,.prod:active,.big:active,.och:active,.bill:active,.coin:active,.sg:active,.btn:active,.tool:active,.step button:active,.del:active,.pmode:active{transform:scale(.95)}
 
 /* ===== Caisse ===== */
-#app{display:grid;grid-template-columns:124px 1fr 392px;height:100vh;height:100dvh;padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+/* position fixe sur tout l'écran : évite la bande vide en bas de l'appli iPad (bug de 100vh) */
+#app{display:grid;grid-template-columns:124px minmax(0,1fr) 392px;position:fixed;top:0;right:0;bottom:0;left:0;padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
 #side{display:flex;flex-direction:column;background:var(--side);border-radius:30px;min-height:0;padding:16px 12px 12px;box-shadow:var(--shadow)}
 .brand{display:flex;justify-content:center;padding:2px 0 16px}
 .brand span.logo{background:#fff!important;padding:6px;overflow:hidden;width:76px}.brand span.logo img{width:100%;height:100%;object-fit:contain}
@@ -72,9 +73,9 @@ html[data-theme=dark] .brand span{background:var(--accSoft);color:var(--acc2)}
 html[data-theme=dark] .cat.on{background:var(--accSoft);color:#fff}
 #tools{display:flex;flex-direction:column;gap:8px;padding-top:12px;margin-top:8px;border-top:1px solid var(--sideBtn)}
 .tool{height:52px;border-radius:16px;color:var(--sideTxt);background:var(--sideBtn);display:flex;align-items:center;justify-content:center;transition:transform .1s}
-#main{min-height:0;display:flex;flex-direction:column;padding:0 10px 0 22px}
+#main{min-height:0;min-width:0;display:flex;flex-direction:column;padding:0 10px 0 22px}
 #mhead{display:flex;align-items:flex-end;justify-content:space-between;padding:12px 6px 16px;gap:12px}
-#catTitle{font-size:30px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:baseline;gap:12px}
+#catTitle{min-width:0;overflow:hidden;white-space:nowrap;font-size:30px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:baseline;gap:12px}
 #catTitle small{white-space:nowrap;font-size:15px;color:var(--mut);font-weight:600;letter-spacing:0}
 .hright{display:flex;align-items:center;gap:10px}
 .hbtn{width:54px;height:54px;border-radius:18px;background:var(--surface);box-shadow:var(--shadowS);color:var(--txt);display:flex;align-items:center;justify-content:center;transition:transform .1s}
@@ -383,7 +384,8 @@ html.sbar .modal{padding-top:max(24px,40px)}
 
 /* tablettes plus petites */
 @media (max-width:1100px){
- #app{grid-template-columns:108px 1fr 340px;padding:10px}
+ #app{grid-template-columns:108px minmax(0,1fr) 340px;padding:10px calc(10px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+ #catTitle small{display:none}
  #main{padding:0 6px 0 14px}
  .cat{min-height:80px;font-size:13px}.cat .e{font-size:28px}
  #grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
@@ -392,7 +394,7 @@ html.sbar .modal{padding-top:max(24px,40px)}
  .tot b{font-size:36px}.big{height:76px;font-size:22px}
 }
 @media (orientation:portrait) and (max-width:900px){
- #app{grid-template-columns:100px 1fr;grid-template-rows:1fr 44%;gap:10px}
+ #app{grid-template-columns:100px minmax(0,1fr);grid-template-rows:1fr 44%;gap:10px}
  #ticket{grid-column:1/-1}
  .ptop{grid-template-columns:1fr}.pbig b{font-size:34px}
  .pfoot{grid-template-columns:1fr 1fr}.pfoot .pri{grid-column:1/-1}
