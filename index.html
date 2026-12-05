@@ -472,7 +472,6 @@ html.sbar .modal{padding-top:max(24px,40px)}
 .kready .ktx{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:2px}
 .kready .ktx b{font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kready .kcn{font-style:normal;color:var(--kc)}
 .kready .ktx span{font-size:14px;color:var(--mut);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kready .kx{width:46px;height:46px;border-radius:14px;background:var(--surface2);display:flex;align-items:center;justify-content:center;flex:none}
 .kdet{display:flex;flex-direction:column;gap:12px}
 .kdet .kpills{display:flex;flex-wrap:wrap;gap:8px}
 .kpill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:14px;font-weight:800;background:var(--badSoft);color:var(--badTxt)}.kpill svg{width:16px;height:16px}
@@ -602,7 +601,7 @@ html.sbar .modal{padding-top:max(24px,40px)}
 
 <div id="toast"></div>
 <div id="kReadyBox"></div>
-<script type="module" src="sync.js?v=29"></script>
+<script type="module" src="sync.js?v=30"></script>
 <div id="printArea"></div>
 
 <script>
@@ -1047,11 +1046,10 @@ function renderNotes(){
     return`<div class="kready ${full?'':'part'}" data-kn="${id}"><span class="kic">${ic(full?'check':'clock')}</span>
       <button class="ktx" data-kopen><b>Commande n°${t.num}${kCust(t)?` · <em class="kcn">${esc(kCust(t).split(/\s+/)[0])}</em>`:''} ${full?'prête':''}</b>
       <span>${full?'Toute la commande est prête':'En partie prête · Prêt : '+done.map(s=>esc(scrName(s))).join(', ')+' · En cours : '+wait.map(s=>esc(scrName(s))).join(', ')} · voir le détail</span></button>
-      <button class="kx" data-kclose title="Fermer">${ic('x')}</button></div>`}).join('');
+</div>`}).join('');
 }
 document.addEventListener('click',e=>{const n=e.target.closest('[data-kn]');if(!n)return;const id=n.dataset.kn;
-  if(e.target.closest('[data-kclose]'))setNotes(kNotes().filter(x=>x!==id));
-  else if(e.target.closest('[data-kopen]'))kDetail(id)});
+  if(e.target.closest('[data-kopen]'))kDetail(id)});
 // Détail d'une commande prête : checklist de ce qu'il faut remettre au client.
 const kChk={};
 function kServeList(t,o){

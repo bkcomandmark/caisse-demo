@@ -59,6 +59,14 @@ body:not(.remote) .cnt .pill.n,body:not(.remote) .cnt .pill.p,body:not(.remote) 
 .tk li{display:flex;gap:10px;font-size:22px;font-weight:700;line-height:1.2}
 .tk li b{min-width:38px;color:var(--acc2);font-weight:900}
 .tk li small{display:block;font-size:16px;font-weight:600;color:var(--mut);margin-top:3px}
+.tk li .nm{flex:1;min-width:0}
+.tk .ist{flex:none;align-self:flex-start;display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 14px;border-radius:999px;font-size:15px;font-weight:800;white-space:nowrap;background:var(--surface3);color:var(--txt);border:2px solid transparent}
+.tk .ist .i{width:18px;height:18px;stroke-width:3}
+.tk .ist.s-prep{background:var(--prepSoft);color:var(--prep);border-color:var(--prep)}
+.tk .ist.s-done{background:var(--okTxt);color:#06210f}
+.tk li.is-done .nm{text-decoration:line-through;text-decoration-thickness:2px;opacity:.55}
+.tk li.is-done b{opacity:.55}
+.tk button.ist:active{transform:scale(.95)}
 .tk li small.sans{color:var(--new);font-weight:900;font-size:17px;letter-spacing:.02em}
 .tk .act{margin:0 12px 12px;min-height:66px;border-radius:18px;font-size:21px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}
 .tk .act:active{transform:scale(.97)}
@@ -101,7 +109,7 @@ body.remote .tk .tn{font-size:21px}body.remote .tk .tag{font-size:10px;padding:3
 body.remote .tk .tc{padding:6px 10px 0;font-size:13px}
 body.remote .tk ul{padding:6px 10px 8px;gap:4px}
 body.remote .tk li{font-size:15px;gap:6px}body.remote .tk li b{min-width:26px}
-body.remote .tk li small{font-size:12.5px;margin-top:1px}body.remote .tk li small.sans{font-size:13px}
+body.remote .tk li small{font-size:12.5px;margin-top:1px}body.remote .tk .ist{min-height:32px;padding:0 10px;font-size:13px}body.remote .tk .ist .i{width:15px;height:15px}body.remote .tk li small.sans{font-size:13px}
 body.remote .tk .act{min-height:44px;margin:0 8px 8px;border-radius:12px;font-size:16px;gap:6px}
 body.remote .tk .act .i{width:20px;height:20px}
 body.remote .tk.done li{font-size:14px}body.remote .tk.done .act{min-height:38px;font-size:14px}
@@ -133,8 +141,8 @@ body.remote .pill{height:32px;font-size:14px}
 </div>
 <div class="foot" id="foot" hidden>Les commandes se font avancer depuis le téléphone de l’équipier.</div>
 <script type="module">
-import './sync.js?v=29';
-import {keepAwake} from './awake.js?v=29';
+import './sync.js?v=30';
+import {keepAwake} from './awake.js?v=30';
 const I={screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
   check:'<path d="M20 6 9 17l-5-5"/>',play:'<path d="M6 4l14 8-14 8z"/>',undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${I[n]}</svg>`,$=s=>document.querySelector(s);
@@ -167,11 +175,13 @@ $('#sGo').onclick=()=>{
   keepAwake(awake);$('#start').hidden=true;
 };
 
+// Statut de chaque produit d'une commande (pour terminer une partie avant le reste)
+const IST={new:'À faire',prep:'En prépa',done:'Prêt'},istOf=(t,i)=>(t.is&&t.is['i'+i])||'new';
 function card(t){
-  const st=stOf(t),items=(t.items||[]).filter(i=>i.s===sid);
+  const st=stOf(t),items=(t.items||[]).map((x,i)=>({...x,i})).filter(x=>x.s===sid),tap=view!=='display'&&st!=='cancel';
   return `<article class="tk ${st}" data-id="${t.id}"><header><span class="tn">n°${esc(t.num)}</span><span class="tag">${LABEL[st]}</span><span class="tm" data-at="${esc(t.at)}"></span></header>
    ${t.cust?`<div class="tc">${esc(t.cust)}</div>`:''}
-   <ul>${items.map(i=>`<li><b>${i.q}×</b><span>${esc(i.n)}${i.f?`<small>↳ ${esc(i.f)}</small>`:''}${i.o&&i.o.length?`<small>${i.o.filter(x=>!/^Sans /.test(x)).map(esc).join(' · ')}</small>`:''}${i.o&&i.o.some(x=>/^Sans /.test(x))?`<small class="sans">${i.o.filter(x=>/^Sans /.test(x)).map(x=>esc(x.toUpperCase())).join(' · ')}</small>`:''}</span></li>`).join('')}</ul>
+   <ul>${items.map(i=>{const is=st==='cancel'?'new':istOf(t,i.i);return`<li class="is-${is}"><b>${i.q}×</b><span class="nm">${esc(i.n)}${i.f?`<small>↳ ${esc(i.f)}</small>`:''}${i.o&&i.o.length?`<small>${i.o.filter(x=>!/^Sans /.test(x)).map(esc).join(' · ')}</small>`:''}${i.o&&i.o.some(x=>/^Sans /.test(x))?`<small class="sans">${i.o.filter(x=>/^Sans /.test(x)).map(x=>esc(x.toUpperCase())).join(' · ')}</small>`:''}</span>${st==='cancel'?'':tap?`<button class="ist s-${is}" data-ii="${i.i}">${is==='done'?ic('check'):''}${IST[is]}</button>`:`<span class="ist s-${is}">${is==='done'?ic('check'):''}${IST[is]}</span>`}</li>`}).join('')}</ul>
    ${view!=='display'?`<button class="act" data-act="${st}">${ACT[st]}</button>`:''}</article>`;
 }
 const isOpen=t=>(t.open||[]).includes(sid);
@@ -203,11 +213,21 @@ function timers(){
 setInterval(timers,1000);
 
 $('#awake').onclick=()=>keepAwake(awake);
-$('#board').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.closest('[data-id]').dataset.id,t=tickets.find(x=>x.id===id);if(!t)return;
-  b.disabled=true;const st=b.dataset.act;
+// Toucher le statut d'un produit : À faire → En prépa → Prêt → À faire. La commande suit : tout prêt = terminée.
+function itemTap(b){const id=b.closest('[data-id]').dataset.id,t=tickets.find(x=>x.id===id)||all.get(id);if(!t)return;
+  const ii=+b.dataset.ii,NX={new:'prep',prep:'done',done:'new'},nv=NX[istOf(t,ii)];
+  const idx=(t.items||[]).map((x,i)=>x.s===sid?i:-1).filter(i=>i>=0),is=Object.fromEntries(idx.map(i=>[i,i===ii?nv:istOf(t,i)]));
+  const set={['is.i'+ii]:nv},cur=stOf(t),ch={set};
+  if(idx.every(i=>is[i]==='done')){set['st.'+sid]='done';set['dt.'+sid]=new Date().toISOString();ch.rm={open:sid}}
+  else if(idx.some(i=>is[i]!=='new')||cur==='done'){set['st.'+sid]='prep';if(cur==='done')ch.add={open:sid}}
+  b.disabled=true;api.patch(shop,id,ch)}
+$('#board').onclick=e=>{const it=e.target.closest('[data-ii]');if(it)return itemTap(it);
+  const b=e.target.closest('[data-act]');if(!b)return;const id=b.closest('[data-id]').dataset.id,t=tickets.find(x=>x.id===id);if(!t)return;
+  b.disabled=true;const st=b.dataset.act,mine=(t.items||[]).map((x,i)=>x.s===sid?i:-1).filter(i=>i>=0);
+  const all_=v=>Object.fromEntries(mine.map(i=>['is.i'+i,v]));
   if(st==='new')api.patch(shop,id,{set:{['st.'+sid]:'prep'}});
-  else if(st==='prep')api.patch(shop,id,{set:{['st.'+sid]:'done',['dt.'+sid]:new Date().toISOString()},rm:{open:sid}});
-  else if(st==='done')api.patch(shop,id,{set:{['st.'+sid]:'prep'},add:{open:sid}});
+  else if(st==='prep')api.patch(shop,id,{set:{['st.'+sid]:'done',['dt.'+sid]:new Date().toISOString(),...all_('done')},rm:{open:sid}});
+  else if(st==='done')api.patch(shop,id,{set:{['st.'+sid]:'prep',...all_('prep')},add:{open:sid}});
   else api.patch(shop,id,{rm:{open:sid}});
 };
 
