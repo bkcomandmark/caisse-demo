@@ -83,7 +83,7 @@ html[data-theme=dark] .cat.on{background:var(--accSoft);color:#fff}
 #clock{white-space:nowrap;margin-right:8px;color:var(--mut);font-weight:600;font-size:15px;text-align:right;line-height:1.3}
 #clock b{display:block;color:var(--txt);font-size:22px;font-weight:800}
 #grid{flex:1;overflow-y:auto;padding:4px 6px 24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:16px;align-content:start}
-.prod{position:relative;height:188px;border-radius:var(--r);background:var(--surface);box-shadow:var(--shadowS);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:14px 16px;text-align:left;overflow:hidden;transition:transform .1s,box-shadow .2s}
+.prod{position:relative;min-height:188px;border-radius:var(--r);background:var(--surface);box-shadow:var(--shadowS);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding:14px 16px;text-align:left;overflow:hidden;transition:transform .1s,box-shadow .2s}
 .prod .pic{position:absolute;top:14px;left:14px;width:64px;height:64px;border-radius:20px;background:color-mix(in srgb,var(--c) 18%,var(--surface));display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden}
 .prod.img .pic{left:8px;right:8px;top:8px;width:auto;height:98px;border-radius:16px}
 .prod .pic img{width:100%;height:100%;object-fit:cover}
@@ -91,6 +91,10 @@ html[data-theme=dark] .cat.on{background:var(--accSoft);color:#fff}
 .prod.img .po{top:16px;right:16px;background:rgba(0,0,0,.55);color:#fff}
 .prod .pn{font-size:19px;font-weight:700;line-height:1.15}
 .prod .pp{font-size:19px;font-weight:800;color:var(--price);margin-top:4px}
+.prod.img{padding:8px 8px 12px}
+/* Photo produit toujours carrée, en pleine largeur de la vignette */
+.prod.img .pic{position:relative;top:auto;left:auto;right:auto;width:100%;height:auto;aspect-ratio:1/1;border-radius:16px;margin-bottom:10px;flex:none}
+.prod.img .pn,.prod.img .pp{padding:0 6px}
 .prod.flash{animation:flash .45s}
 @keyframes flash{0%{box-shadow:0 0 0 0 var(--acc)}40%{box-shadow:0 0 0 4px var(--acc)}100%{box-shadow:var(--shadowS)}}
 .empty{grid-column:1/-1;color:var(--mut);text-align:center;padding:60px;font-size:19px;line-height:1.5}
@@ -412,7 +416,7 @@ html.sbar .modal{padding-top:max(24px,40px)}
  #main{padding:0 6px 0 14px}
  .cat{min-height:80px;font-size:13px}.cat .e{font-size:28px}
  #grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
- .prod{height:168px}.prod .pic{width:56px;height:56px;font-size:30px}.prod.img .pic{height:84px}.prod .pn{font-size:17px}.prod .pp{font-size:17px}
+ .prod{min-height:168px}.prod .pic{width:56px;height:56px;font-size:30px}.prod.img .pic{width:100%;height:auto}.prod .pn{font-size:17px}.prod .pp{font-size:17px}
  .ptop{padding:14px 22px 10px;gap:12px}.pbig{padding:12px 18px}.pmid{padding:12px 22px;gap:12px}#cashPane{gap:12px}.sg{height:52px}.pfoot{padding:10px 22px 14px}.pfoot .btn,.pfoot .btn.pri{min-height:64px}.pmode{height:56px}
  .pbig b{font-size:38px}.bill{width:122px;height:70px;font-size:30px}.coin{width:78px;height:78px;font-size:23px}
  .tot b{font-size:36px}.big{height:76px;font-size:22px}
