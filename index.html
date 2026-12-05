@@ -665,6 +665,13 @@ async function load(){
   if(!D.settings.shopId){D.settings.shopId=uid()+uid()+uid();save('settings')} // identifiant secret, présent dans les liens des écrans
   if(!D.settings.kpLinked){D.settings.kpLinked=true;const fr=D.products.find(p=>/^frites?$/i.test(p.name.trim())); // une fois : les choix « … frites … » préparent le produit Frites
     if(fr)D.groups.forEach(g=>g.choices.forEach(c=>{if(!c.kp&&/frites/i.test(c.name))c.kp=fr.id}));save('groups','settings')}
+  if(!D.settings.ingSeeded){D.settings.ingSeeded=true; // une fois : ingrédients retirables par défaut (kebab, burgers, tacos)
+    for(const p of D.products){if(p.ingredients?.length)continue;const n=p.name,c=D.categories.find(x=>x.id===p.catId)?.name||'';
+      if(/kebab/i.test(n))p.ingredients=['Salade','Tomate','Oignons'];
+      else if(/tacos/i.test(n)||/tacos/i.test(c))p.ingredients=['Frites','Sauce fromagère'];
+      else if(/chicken/i.test(n)&&/burger/i.test(n+c))p.ingredients=['Salade','Tomate','Oignons','Fromage'];
+      else if(/burger|cheese/i.test(n)||/burger/i.test(c))p.ingredients=['Salade','Tomate','Oignons','Cornichons','Fromage'];}
+    save('products','settings')}
   try{navigator.storage?.persist?.()}catch(e){}
 }
 function save(...ks){ks.forEach(k=>store.set(k,D[k]).catch(e=>toast('Erreur de sauvegarde : '+e.message,true)))}
