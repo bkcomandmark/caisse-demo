@@ -98,11 +98,6 @@ html[data-theme=dark] .cat.on{background:var(--accSoft);color:#fff}
 .prod.flash{animation:flash .45s}
 @keyframes flash{0%{box-shadow:0 0 0 0 var(--acc)}40%{box-shadow:0 0 0 4px var(--acc)}100%{box-shadow:var(--shadowS)}}
 .empty{grid-column:1/-1;color:var(--mut);text-align:center;padding:60px;font-size:19px;line-height:1.5}
-#rcol{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
-#rcol #ticket{flex:1}
-#bHist{flex:none;height:58px;border-radius:20px;background:var(--surface);box-shadow:var(--shadow);font-size:17px;font-weight:700;color:var(--txt);display:flex;align-items:center;justify-content:center;gap:10px}
-#bHist .i{width:22px;height:22px;color:var(--acc)}
-#bHist:active{transform:scale(.98)}
 #ticket{display:flex;flex-direction:column;background:var(--surface);border-radius:30px;box-shadow:var(--shadow);min-height:0;overflow:hidden}
 #tHead{padding:20px 22px 10px;display:flex;justify-content:flex-start;align-items:center;gap:10px}
 #tHead .tl{display:flex;align-items:center;gap:10px;min-width:0}#tHead .tl img{height:34px;max-width:64px;object-fit:contain;flex:none;border-radius:8px}
@@ -433,7 +428,7 @@ html.sbar .modal{padding-top:max(24px,40px)}
 }
 @media (orientation:portrait) and (max-width:900px){
  #app{grid-template-columns:100px minmax(0,1fr);grid-template-rows:1fr 44%;gap:10px}
- #rcol{grid-column:1/-1}
+ #ticket{grid-column:1/-1}
  .ptop{grid-template-columns:1fr}.pbig b{font-size:34px}
  .pfoot{grid-template-columns:1fr 1fr}.pfoot .pri{grid-column:1/-1}
 }
@@ -493,15 +488,15 @@ html.sbar .modal{padding-top:max(24px,40px)}
       <button class="tool" id="bAdmin" title="Gestion"></button>
     </div>
   </aside>
-  <main id="main"><div id="mhead"><div id="catTitle"></div><div class="hright"><div id="clock"></div><button class="hbtn" id="bTheme" title="Thème clair / sombre"></button><button class="hbtn" id="bFull" title="Plein écran"></button></div></div><div id="grid"></div></main>
-  <div id="rcol"><section id="ticket">
+  <main id="main"><div id="mhead"><div id="catTitle"></div><div class="hright"><div id="clock"></div><button class="hbtn" id="bTheme" title="Thème clair / sombre"></button><button class="hbtn" id="bHist" title="Historique des commandes"></button></div></div><div id="grid"></div></main>
+  <section id="ticket">
     <div id="tHead"><div class="tl"><img id="shopLogo" alt="" hidden><h2 id="shopName" hidden></h2></div><span id="nextNum"></span></div>
     <div id="lines"></div>
     <div id="tFoot">
       <div class="tot"><span>Total<small id="nItems"></small></span><b id="total">0,00 €</b></div>
       <div class="factions"><button class="big clear" id="bClear" title="Vider la commande"></button><button class="big go" id="bPay">Encaisser</button></div>
     </div>
-  </section><button id="bHist"><span id="bHistIco"></span>Historique des commandes</button></div>
+  </section>
 </div>
 
 <!-- Options d'un produit -->
@@ -611,6 +606,7 @@ function toast(msg,err){const t=$('#toast');t.textContent=msg;t.className='on'+(
 /* Icônes au trait */
 const P={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/>',
   moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/>',
   full:'<path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/>',
   sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
   trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>',
@@ -1502,15 +1498,12 @@ function askPin(ok){let v='';const upd=()=>$('#pinDots').textContent='●'.repea
 /* ================= Plein écran / veille ================= */
 $('#bTheme').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 async function wake(){try{await navigator.wakeLock?.request('screen')}catch(e){}}
-$('#bFull').onclick=async()=>{const d=document.documentElement;
-  try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document);else await (d.requestFullscreen||d.webkitRequestFullscreen).call(d)}
-  catch(e){toast('Sur iPad : bouton Partager → « Sur l’écran d’accueil » pour le plein écran',true)}wake()};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 
 /* ================= Démarrage ================= */
 (async()=>{
   setTheme(document.documentElement.dataset.theme);
-  $('#bFull').innerHTML=ic('full');$('#bAdmin').innerHTML=ic('sliders');$('#bHistIco').outerHTML=ic('history');$('#bClear').innerHTML=ic('trash');
+  $('#bHist').innerHTML=ic('list');$('#bAdmin').innerHTML=ic('sliders');$('#bClear').innerHTML=ic('trash');
   $('#mCash').insertAdjacentHTML('afterbegin',ic('cash'));$('#mCard').insertAdjacentHTML('afterbegin',ic('card'));$('#cardIco').innerHTML=ic('card');
   $('#pCancel').insertAdjacentHTML('afterbegin',ic('back'));$('#pUndo').insertAdjacentHTML('afterbegin',ic('undo'));$('#pValidate').insertAdjacentHTML('afterbegin',ic('check'));
   $('#aBack').insertAdjacentHTML('afterbegin',ic('back'));
