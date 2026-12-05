@@ -246,7 +246,7 @@ html[data-theme=dark] .cardpane b{color:var(--acc2)}
 .dbreak{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:center;background:var(--surface);padding:18px 26px;border-radius:28px;box-shadow:var(--shadowS)}
 .dbi{display:flex;align-items:center;gap:10px;font-size:36px;font-weight:800}
 .dfoot{display:flex;gap:14px;width:min(820px,100%);margin-top:16px}
-.dfoot .btn{min-height:88px;font-size:22px}
+.dfoot .btn{min-height:88px;font-size:22px;white-space:nowrap}
 .dfoot .dcancel{flex:0 0 auto;padding:0 26px;color:var(--badTxt)}
 .dfoot .btn:not(.pri),.pfoot .btn:not(.pri){background:var(--surface);box-shadow:var(--shadowS)}
 
@@ -608,7 +608,7 @@ html.sbar .modal{padding-top:max(24px,40px)}
 
 <div id="toast"></div>
 <div id="kReadyBox"></div>
-<script type="module" src="sync.js?v=35"></script>
+<script type="module" src="sync.js?v=36"></script>
 <div id="printArea"></div>
 
 <script>
@@ -638,7 +638,7 @@ const P={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.
   print:'<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
   card:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>',
   cash:'<rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
-  x:'<path d="M18 6 6 18M6 6l12 12"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/>',
   arrow:'<path d="M5 12h14M12 5l7 7-7 7"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
@@ -1129,9 +1129,9 @@ function showDone(o){
     :o.tip?`<div class="dlabel">POURBOIRE</div><div class="damount sm">${fmt(o.tip)}</div>${o.change?`<div class="dgiven">Reçu ${fmt(o.given)} — <b>à rendre : ${fmt(o.change)}</b></div><div class="dbreak">${br.map(([d,n])=>`<div class="dbi">${n} ×${money(d)}</div>`).join('')}</div>`:`<div class="dgiven">Reçu ${fmt(o.given)} — le client laisse la monnaie, rien à rendre.</div>`}<div class="dtips"><button class="btn dtip" id="dTipEdit">${ic('heart')} Modifier le pourboire</button><button class="btn dtip2" id="dTipUndo">${ic('undo')} Finalement, rendre la monnaie</button></div>`
     :o.change?`<div class="dlabel">MONNAIE À RENDRE</div><div class="damount">${fmt(o.change)}</div><div class="dgiven">Reçu ${fmt(o.given)} — à rendre :</div><div class="dbreak">${br.map(([d,n])=>`<div class="dbi">${n} ×${money(d)}</div>`).join('')}</div><div class="dtips"><button class="btn dtip" id="dTip">${ic('heart')} Le client laisse la monnaie (pourboire)</button><button class="btn dtip2" id="dTipEdit">Autre montant…</button></div>`
     :`<div class="dlabel">COMPTE JUSTE</div><div class="damount sm">Rien à rendre</div>`}
-   <div class="dfoot"><button class="btn dcancel" id="dCancel">${ic('undo')} Annuler</button><button class="btn" id="dPrint">${ic('print')} Imprimer le ticket</button><button class="btn pri" id="dNext">Nouvelle commande ${ic('arrow')}</button></div>`;
+   <div class="dfoot"><button class="btn dcancel" id="dCancel">${ic('undo')} Annuler</button><button class="btn" id="dPrint">${ic('print')} Imprimer</button><button class="btn" id="dMail">${ic('mail')} E-mail</button><button class="btn pri" id="dNext">Nouvelle commande ${ic('arrow')}</button></div>`;
   show('#doneScreen');
-  $('#dPrint').onclick=()=>printOrder(o);
+  $('#dPrint').onclick=()=>printOrder(o);$('#dMail').onclick=()=>emailReceipt(o);
   if($('#dTip'))$('#dTip').onclick=()=>{o.tip=o.change;o.change=0;save('orders');showDone(o)};
   if($('#dTipEdit'))$('#dTipEdit').onclick=()=>editTip(o,()=>showDone(o));
   if($('#dTipUndo'))$('#dTipUndo').onclick=()=>{o.change=o.given-o.total;o.tip=0;save('orders');showDone(o)};
@@ -1163,6 +1163,33 @@ function receiptHTML(o){
   ${o.tip?`<div class="rc-row"><span>Pourboire (hors total)</span><span>${fmt(o.tip)}</span></div><div class="rc-c">Merci pour votre pourboire !</div>`:''}
   ${o.customerId?`<div class="rc-hr"></div><div class="rc-row"><span>Client</span><span>${esc(o.customerName)}</span></div>${o.pointsEarned||o.pointsUsed?`<div class="rc-row"><span>Points gagnés${o.pointsUsed?' / utilisés':''}</span><span>+${o.pointsEarned||0}${o.pointsUsed?' / -'+o.pointsUsed:''}</span></div><div class="rc-row"><span>Solde de points</span><span>${o.pointsBalance??''}</span></div>`:''}`:''}
   <div class="rc-hr"></div><div class="rc-c">${esc(D.settings.footer)}</div>`;
+}
+/* ----- Ticket par e-mail ----- */
+// Version texte du ticket (même contenu que le ticket imprimé), pour le corps du message.
+function receiptText(o){const S=D.settings,L=[],row=(a,b)=>L.push(a+(b!=null?' : '+b:'')),hr=()=>L.push('------------------------------');
+  L.push(S.shopName||'');if(S.address)L.push(...S.address.split('\n'));if(S.siret)L.push('SIRET '+S.siret);hr();
+  L.push(dt(o.date)+' · Ticket '+o.seq,'COMMANDE N°'+o.num);if(o.cancelled)L.push('*** VENTE ANNULÉE ***');hr();
+  for(const l of o.lines){row(l.qty+' x '+l.name,eur(l.unit*l.qty)+' €');for(const x of l.options||[])L.push('   '+(x.rm?x.name.toUpperCase():'+ '+x.name)+(x.price?' ('+eur(x.price)+' €)':''))}
+  if(o.discount||o.reward){hr();row('Sous-total',eur(o.subtotal??o.total)+' €');row('Fidélité : '+(o.reward?.label||'remise'),o.discount?'-'+eur(o.discount)+' €':'offert')}
+  hr();row('TOTAL TTC',fmt(o.total));for(const v of orderVat(o))row('dont TVA '+pct(v.rate)+' (HT '+eur(v.ht)+' €)',eur(v.tva)+' €');hr();
+  if(o.method==='cash'){row('Espèces reçues',fmt(o.given));row('Monnaie rendue',fmt(o.change))}else row('Carte bancaire',fmt(o.total+(o.tip||0)));
+  if(o.tip)row('Pourboire (hors total)',fmt(o.tip));
+  if(o.customerId){hr();row('Client',o.customerName);if(o.pointsEarned||o.pointsUsed){row('Points gagnés'+(o.pointsUsed?' / utilisés':''),'+'+(o.pointsEarned||0)+(o.pointsUsed?' / -'+o.pointsUsed:''));row('Solde de points',o.pointsBalance??'')}}
+  if(S.footer){hr();L.push(S.footer)}
+  return L.join('\n')}
+// Ouvre l'application Mail avec le ticket prêt à envoyer (adresse du client pré-remplie si elle est connue).
+function emailReceipt(o){
+  const c=o.customerId&&D.customers.find(x=>x.id===o.customerId),pre=o.emailedTo||c?.email||'';
+  openModal('Envoyer le ticket par e-mail',`<div class="frow"><label>Adresse e-mail du client<input id="mailTo" type="email" inputmode="email" autocomplete="off" placeholder="client@exemple.fr" value="${esc(pre)}"></label></div>
+    ${c&&!c.email?`<label class="chk" style="display:flex;gap:10px;align-items:center;font-weight:700;margin-top:10px"><input type="checkbox" id="mailSave" checked> Enregistrer cette adresse sur la fiche de ${esc(custName(c))}</label>`:''}
+    <p class="mut" style="margin-top:12px;font-size:15px">L’application Mail s’ouvre avec le ticket déjà rédigé : il ne reste qu’à toucher « Envoyer ».</p>`,
+    [CANCEL,{label:ic('mail')+' Préparer l’e-mail',cls:'pri',fn:()=>{const to=$('#mailTo').value.trim();
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)){toast('Adresse e-mail invalide',true);return false}
+      if(c&&!c.email&&$('#mailSave')?.checked){c.email=to;save('customers')}
+      o.emailedTo=to;save('orders');
+      const subj=`Votre ticket ${D.settings.shopName||''} · commande n°${o.num} du ${new Date(o.date).toLocaleDateString('fr-FR')}`;
+      location.href=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent('Bonjour,\n\nVoici votre ticket de caisse. Merci de votre visite !\n\n'+receiptText(o))}`}}]);
+  setTimeout(()=>{if(!pre)$('#mailTo')?.focus()},60);
 }
 function printHTML(h){$('#printArea').innerHTML=h;setTimeout(()=>window.print(),60)}
 const printOrder=o=>printHTML(receiptHTML(o));
@@ -1363,7 +1390,7 @@ function viewOrder(id){
   openModal(`Commande n°${o.num} — ${dt(o.date)}`,`<div class="paper">${receiptHTML(o)}</div>`,[
     ...(!o.cancelled&&!o.closureId?[{label:'Annuler la vente',cls:'dan',fn:()=>{if(!confirm('Annuler cette vente ? Elle restera dans l’historique, marquée « annulée », et sera exclue du chiffre d’affaires.'))return false;cancelOrder(o)}}]:[]),
     ...(!o.cancelled&&!o.closureId&&(o.method==='card'||o.given>o.total)?[{label:'💝 Pourboire',fn:()=>{setTimeout(()=>editTip(o,()=>viewOrder(o.id)),0)}}]:[]),
-    {label:'🖨 Réimprimer',cls:'blue',keep:true,fn:()=>printOrder(o)},{label:'Fermer',cls:'pri'}]);
+    {label:'🖨 Réimprimer',cls:'blue',keep:true,fn:()=>printOrder(o)},{label:'✉️ E-mail',cls:'blue',fn:()=>{setTimeout(()=>emailReceipt(o),0)}},{label:'Fermer',cls:'pri'}]);
 }
 // Modifier le pourboire d'une vente (espèces : pris sur la monnaie rendue ; carte : montant ajouté sur le terminal).
 function editTip(o,after){
