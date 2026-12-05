@@ -238,6 +238,7 @@ html[data-theme=dark] .cardpane b{color:var(--acc2)}
 .dlabel{font-size:17px;font-weight:800;letter-spacing:2px;color:var(--mut);margin-top:6px}
 .damount{font-size:124px;font-weight:800;line-height:1;letter-spacing:-4px;color:var(--okTxt)}
 .damount.sm{font-size:64px;letter-spacing:-1px}
+.dtips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}.dtips .dtip{margin-top:0}.dtip2{background:var(--surface);color:var(--txt);font-size:17px;min-height:56px}.dtip2 svg{width:20px;height:20px;color:#db2777}
 .dtip{margin-top:14px;background:color-mix(in srgb,#ec4899 14%,var(--surface));color:#db2777;font-size:19px}.dtip svg{width:22px;height:22px}
 .ptip{display:flex;flex-direction:column;align-items:center;gap:10px;margin:6px 0 4px}.ptip .ptl{font-size:16px;font-weight:700;color:var(--mut)}.ptip .ptl em{font-style:normal;font-weight:900;color:#db2777}
 .ptip>div{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.ptip .chip{min-height:46px;padding:0 16px;font-size:16px}.ptip .chip.on{background:#db2777;color:#fff}
@@ -607,7 +608,7 @@ html.sbar .modal{padding-top:max(24px,40px)}
 
 <div id="toast"></div>
 <div id="kReadyBox"></div>
-<script type="module" src="sync.js?v=32"></script>
+<script type="module" src="sync.js?v=33"></script>
 <div id="printArea"></div>
 
 <script>
@@ -1121,15 +1122,16 @@ function showDone(o){
   const br=breakdown(o.change);
   $('#doneScreen').innerHTML=`<div class="dcheck">${ic('check')}</div><div class="dnum">Commande n°${o.num} · ${fmt(o.total)} · ${o.method==='cash'?'Espèces':'Carte bancaire'}</div>
    ${o.customerId?`<div class="dcust">👤 ${esc(o.customerName)}${LY().enabled?` · <b>+${pts(o.pointsEarned)}</b>${o.pointsUsed?` · −${pts(o.pointsUsed)} utilisé${o.pointsUsed>1?'s':''}`:''} · solde ${pts(o.pointsBalance)}`:''}${o.reward?` · 🎁 ${esc(o.reward.label)}`:''}</div>`:''}
-   ${o.method==='card'?`<div class="dlabel">PAIEMENT CARTE ACCEPTÉ</div>${o.tip?`<div class="dgiven">dont pourboire ${fmt(o.tip)} (total débité ${fmt(o.total+o.tip)})</div>`:''}`
-    :o.tip?`<div class="dlabel">POURBOIRE</div><div class="damount sm">${fmt(o.tip)}</div><div class="dgiven">Reçu ${fmt(o.given)} — le client laisse la monnaie, rien à rendre.</div><button class="btn dtip" id="dTipUndo">${ic('undo')} Finalement, rendre la monnaie</button>`
-    :o.change?`<div class="dlabel">MONNAIE À RENDRE</div><div class="damount">${fmt(o.change)}</div><div class="dgiven">Reçu ${fmt(o.given)} — à rendre :</div><div class="dbreak">${br.map(([d,n])=>`<div class="dbi">${n} ×${money(d)}</div>`).join('')}</div><button class="btn dtip" id="dTip">${ic('heart')} Le client laisse la monnaie (pourboire)</button>`
+   ${o.method==='card'?`<div class="dlabel">PAIEMENT CARTE ACCEPTÉ</div>${o.tip?`<div class="dgiven">dont pourboire ${fmt(o.tip)} (total débité ${fmt(o.total+o.tip)})</div>`:''}<div class="dtips"><button class="btn dtip2" id="dTipEdit">${ic('heart')} ${o.tip?'Modifier le pourboire':'Ajouter un pourboire'}</button></div>`
+    :o.tip?`<div class="dlabel">POURBOIRE</div><div class="damount sm">${fmt(o.tip)}</div>${o.change?`<div class="dgiven">Reçu ${fmt(o.given)} — <b>à rendre : ${fmt(o.change)}</b></div><div class="dbreak">${br.map(([d,n])=>`<div class="dbi">${n} ×${money(d)}</div>`).join('')}</div>`:`<div class="dgiven">Reçu ${fmt(o.given)} — le client laisse la monnaie, rien à rendre.</div>`}<div class="dtips"><button class="btn dtip" id="dTipEdit">${ic('heart')} Modifier le pourboire</button><button class="btn dtip2" id="dTipUndo">${ic('undo')} Finalement, rendre la monnaie</button></div>`
+    :o.change?`<div class="dlabel">MONNAIE À RENDRE</div><div class="damount">${fmt(o.change)}</div><div class="dgiven">Reçu ${fmt(o.given)} — à rendre :</div><div class="dbreak">${br.map(([d,n])=>`<div class="dbi">${n} ×${money(d)}</div>`).join('')}</div><div class="dtips"><button class="btn dtip" id="dTip">${ic('heart')} Le client laisse la monnaie (pourboire)</button><button class="btn dtip2" id="dTipEdit">Autre montant…</button></div>`
     :`<div class="dlabel">COMPTE JUSTE</div><div class="damount sm">Rien à rendre</div>`}
    <div class="dfoot"><button class="btn dcancel" id="dCancel">${ic('undo')} Annuler</button><button class="btn" id="dPrint">${ic('print')} Imprimer le ticket</button><button class="btn pri" id="dNext">Nouvelle commande ${ic('arrow')}</button></div>`;
   show('#doneScreen');
   $('#dPrint').onclick=()=>printOrder(o);
   if($('#dTip'))$('#dTip').onclick=()=>{o.tip=o.change;o.change=0;save('orders');showDone(o)};
-  if($('#dTipUndo'))$('#dTipUndo').onclick=()=>{o.change=o.tip;o.tip=0;save('orders');showDone(o)};
+  if($('#dTipEdit'))$('#dTipEdit').onclick=()=>editTip(o,()=>showDone(o));
+  if($('#dTipUndo'))$('#dTipUndo').onclick=()=>{o.change=o.given-o.total;o.tip=0;save('orders');showDone(o)};
   $('#dNext').onclick=()=>hide('#doneScreen');
   $('#dCancel').onclick=()=>openModal('Annuler la commande n°'+o.num+' ?',
     `<p>La vente de <b>${fmt(o.total)}</b> restera dans l’historique, marquée « annulée », et sera exclue du chiffre d’affaires.${o.method==='cash'&&o.given?` Pensez à rendre <b>${fmt(o.total)}</b> au client.`:''}${o.method==='card'?' Le remboursement carte se fait sur le terminal de paiement.':''}</p>
@@ -1176,7 +1178,7 @@ function renderAdmin(){
 }
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)hide('#'+c.dataset.close)});
 function openModal(title,html,actions=[]){
-  $('#eTitle').textContent=title;$('#eBody').innerHTML=html;const f=$('#eFoot');f.innerHTML='';
+  $('#eBody').onclick=null;$('#eBody').oninput=null;$('#eTitle').textContent=title;$('#eBody').innerHTML=html;const f=$('#eFoot');f.innerHTML='';
   for(const a of actions){const b=document.createElement('button');b.className='btn '+(a.cls||'');b.innerHTML=a.label;if(a.id)b.id=a.id;
     b.onclick=()=>{if(a.fn&&a.fn()===false)return;if(!a.keep)hide('#editModal');renderAdmin();renderAll()};f.appendChild(b)}
   show('#editModal');$('#eBody').scrollTop=0;
@@ -1357,7 +1359,25 @@ function viewOrder(id){
   const o=D.orders.find(x=>x.id===id);
   openModal(`Commande n°${o.num} — ${dt(o.date)}`,`<div class="paper">${receiptHTML(o)}</div>`,[
     ...(!o.cancelled&&!o.closureId?[{label:'Annuler la vente',cls:'dan',fn:()=>{if(!confirm('Annuler cette vente ? Elle restera dans l’historique, marquée « annulée », et sera exclue du chiffre d’affaires.'))return false;cancelOrder(o)}}]:[]),
+    ...(!o.cancelled&&!o.closureId&&(o.method==='card'||o.given>o.total)?[{label:'💝 Pourboire',fn:()=>{setTimeout(()=>editTip(o,()=>viewOrder(o.id)),0)}}]:[]),
     {label:'🖨 Réimprimer',cls:'blue',keep:true,fn:()=>printOrder(o)},{label:'Fermer',cls:'pri'}]);
+}
+// Modifier le pourboire d'une vente (espèces : pris sur la monnaie rendue ; carte : montant ajouté sur le terminal).
+function editTip(o,after){
+  if(o.closureId){toast('Vente déjà clôturée : pourboire non modifiable',true);return}
+  const cash=o.method==='cash',max=cash?o.given-o.total:Infinity,cur=o.tip||0;
+  const quick=(cash?[0,50,100,200,max]:[0,50,100,200,500]).filter((v,i,a)=>v<=max&&a.indexOf(v)===i).sort((a,b)=>a-b);
+  openModal('Pourboire · commande n°'+o.num,`<div class="tipm">
+    ${cash?`<p class="mut" style="font-size:16px;font-weight:600">Reçu ${fmt(o.given)} pour ${fmt(o.total)} : le pourboire est pris sur la monnaie (${fmt(max)} au plus).</p>`:`<p class="mut" style="font-size:16px;font-weight:600">Montant ajouté au paiement carte de ${fmt(o.total)}.</p>`}
+    <div class="ptip"><div>${quick.map(v=>`<button class="chip ${v===cur?'on':''}" data-tq="${v}">${v?(cash&&v===max?'Toute la monnaie · ':'')+fmt(v):'Aucun'}</button>`).join('')}</div></div>
+    <div class="frow"><label>Montant du pourboire (€)<input id="tipIn" inputmode="decimal" value="${cur?eur(cur):''}" placeholder="0,00"></label></div>
+    <p id="tipInfo" style="font-size:18px;font-weight:800"></p></div>`,
+    [CANCEL,{label:'Enregistrer',cls:'pri',fn:()=>{const v=toCents($('#tipIn').value||'0');if(v<0||v>max){toast('Montant impossible',true);return false}
+      o.tip=v;if(cash)o.change=o.given-o.total-v;save('orders');toast(v?'Pourboire : '+fmt(v):'Pourboire retiré');setTimeout(after,0)}}]);
+  const info=()=>{const v=toCents($('#tipIn').value||'0'),bad=v<0||v>max;
+    $('#tipInfo').innerHTML=bad?`<span style="color:var(--badTxt)">Au plus ${fmt(max)}</span>`:cash?`Monnaie à rendre : ${fmt(max-v)}`:`Total débité : ${fmt(o.total+v)}`;
+    document.querySelectorAll('[data-tq]').forEach(b=>b.classList.toggle('on',+b.dataset.tq===v))};
+  $('#eBody').oninput=info;$('#eBody').onclick=e=>{const b=e.target.closest('[data-tq]');if(b){$('#tipIn').value=+b.dataset.tq?eur(+b.dataset.tq):'';info()}};info();
 }
 function exportCSV(orders,name){
   const rows=[['Date','Heure','Ticket','N° commande','Produit','Options','Quantité','Prix unitaire TTC','Total ligne TTC','TVA %','Paiement','Statut','Clôture Z','Client','Remise fidélité commande','Total commande']];
