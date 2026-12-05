@@ -608,7 +608,7 @@ html.sbar .modal{padding-top:max(24px,40px)}
 
 <div id="toast"></div>
 <div id="kReadyBox"></div>
-<script type="module" src="sync.js?v=34"></script>
+<script type="module" src="sync.js?v=35"></script>
 <div id="printArea"></div>
 
 <script>
@@ -1023,6 +1023,8 @@ let kUnwatch=null,kDay='',kMode='';const kT=new Map();let kOpen=null;
 const kNotes=()=>{try{return JSON.parse(localStorage.getItem('kNotes')||'[]')}catch(e){return[]}};
 const setNotes=l=>{localStorage.setItem('kNotes',JSON.stringify(l.slice(-30)));renderNotes()};
 const kDone=t=>(t.scr||[]).filter(s=>(t.st||{})[s]==='done'&&!(t.open||[]).includes(s));
+// Commandes du jour prêtes et pas encore servies (celles que l'écran salle affiche)
+const salleReady=()=>[...kT.values()].filter(t=>!t.cancelled&&!t.served&&(t.scr||[]).length&&kDone(t).length===t.scr.length).sort((a,b)=>a.num-b.num);
 const scrName=id=>(D.screens||[]).find(x=>x.id===id)?.name||'Cuisine';
 async function kWatch(){
   if(!window.KSync||!D.settings)return;
@@ -1044,7 +1046,8 @@ async function kWatch(){
       if(t.cancelled){notes=notes.filter(x=>x!==t.id);continue}
       if(!(t.scr||[]).length)continue;
       const done=kDone(t),prev=seen[t.id]||[];
-      if(done.some(s=>!prev.includes(s))&&Date.now()-Date.parse(t.at)<6*36e5){notes=notes.filter(x=>x!==t.id);notes.push(t.id);ring=true}
+      if(!t.served&&done.some(s=>!prev.includes(s))&&Date.now()-Date.parse(t.at)<6*36e5){notes=notes.filter(x=>x!==t.id);notes.push(t.id);ring=true}
+      if(t.served)notes=notes.filter(x=>x!==t.id); // servie (depuis un autre appareil) : notification fermée
       seen[t.id]=done}
     const ids=Object.keys(seen);if(ids.length>400)ids.slice(0,ids.length-400).forEach(k=>delete seen[k]);
     localStorage.setItem('kSeen',JSON.stringify(seen));setNotes(notes);if(ring)beep(2);
@@ -1472,12 +1475,16 @@ function admKitchen(el){
        <div class="seg" id="sTheme">${[['dark','Sombre'],['light','Clair']].map(([k,l])=>`<button class="atab ${(D.settings.salleTheme||'dark')===k?'on':''}" data-st="${k}">${l}</button>`).join('')}</div></div>
      ${`<div class="klink"><span class="kli">${ic('screen')}</span><span class="klt"><b>Écran de la salle</b><small>À ouvrir sur la télévision ou l’écran visible des clients</small></span>
     <button class="btn2" data-kopen="${sLink()}">${ic('ext')} Ouvrir</button><button class="btn2" data-kcopy="${sLink()}">${ic('copy')} Copier</button><button class="btn2" data-kqr="${sLink()}" data-kname="Écran salle">${ic('qr')} QR code</button></div>`}
+     ${(()=>{const r=salleReady();return`<div class="klink"><span class="kli">${ic('check')}</span><span class="klt"><b>Commandes prêtes affichées</b><small>${r.length?'n° '+r.map(t=>t.num).join(', '):'Aucune pour l’instant'}</small></span><button class="btn2" data-sclear ${r.length?'':'disabled'}>${ic('x')} Retirer de l’écran</button></div>`})()}
    </div>${(D.screens||[]).map(sc=>`<div class="card kscr">
      <div class="ksh"><span class="th gi">${ic(sc.mode==='remote'?'phone':'screen')}</span><span class="tx"><b>${esc(sc.name)}</b><span>${KMODES[sc.mode]} · ${esc(kSummary(sc))}</span></span><button class="btn2" data-kedit="${sc.id}">Modifier</button></div>
      ${sc.mode==='remote'?linkRow(sc,'display','screen','Écran d’affichage','À ouvrir sur l’écran de la cuisine')+linkRow(sc,'remote','phone','Téléphone de l’équipier','Pour faire avancer les commandes'):linkRow(sc,'touch','screen','Écran tactile','À ouvrir sur l’écran ou la tablette de la cuisine')}
    </div>`).join('')||`<div class="card"><p class="mut">Aucun écran pour l’instant. Créez par exemple un écran « Friteuse » qui reçoit les frites et nuggets, et un écran « Tacos & Burgers ».</p></div>`}</div>`;
   $('#kNew').onclick=()=>editScreen();
-  el.onclick=e=>{const t=e.target.closest('[data-st]');if(t){D.settings.salleTheme=t.dataset.st;save('settings');kSend({k:'screen',v:salleInfo()});renderAdmin();toast('Écran salle : thème '+(t.dataset.st==='light'?'clair':'sombre'));return}
+  el.onclick=e=>{if(e.target.closest('[data-sclear]')){const r=salleReady();if(!r.length)return;
+      openModal('Retirer les commandes prêtes ?',`<p>Les commandes <b>n° ${r.map(t=>t.num).join(', ')}</b> seront marquées comme servies : elles disparaissent de l’écran salle et leurs notifications sont fermées sur la caisse.</p>`,
+        [CANCEL,{label:'Retirer de l’écran',cls:'pri',fn:()=>{const ids=r.map(t=>t.id),at=new Date().toISOString();ids.forEach(id=>{kT.get(id).served=true;kSend({k:'patch',id,v:{set:{served:true,servedAt:at}}})});setNotes(kNotes().filter(x=>!ids.includes(x)));toast(ids.length+' commande'+(ids.length>1?'s':'')+' retirée'+(ids.length>1?'s':'')+' de l’écran salle')}}]);return}
+    const t=e.target.closest('[data-st]');if(t){D.settings.salleTheme=t.dataset.st;save('settings');kSend({k:'screen',v:salleInfo()});renderAdmin();toast('Écran salle : thème '+(t.dataset.st==='light'?'clair':'sombre'));return}
     const b=e.target.closest('[data-kedit],[data-kopen],[data-kcopy],[data-kqr]');if(!b)return;
     if(b.dataset.kedit)editScreen(b.dataset.kedit);
     else if(b.dataset.kopen)window.open(b.dataset.kopen,'_blank');

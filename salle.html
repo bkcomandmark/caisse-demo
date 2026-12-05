@@ -82,8 +82,8 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 <div class="foot">Votre numéro de commande figure en haut de votre ticket.</div>
 <div id="call" hidden><div class="box"><div class="lbl">Commande</div><div class="num" id="cNum"></div><div class="msg">est prête !</div></div></div>
 <script type="module">
-import './sync.js?v=34';
-import {keepAwake} from './awake.js?v=34';
+import './sync.js?v=35';
+import {keepAwake} from './awake.js?v=35';
 const I={screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',check:'<path d="M20 6 9 17l-5-5"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${I[n]}</svg>`,$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -96,7 +96,7 @@ $('#start .big').innerHTML=ic('screen');$('#rTitle').innerHTML=`${ic('check')}<s
 const all=new Map(),readyAt=new Map();let api,first=true,queue=[],calling=false;
 // Ticket prêt : chaque écran cuisine concerné l'a terminé.
 const isReady=t=>(t.scr||[]).length&&t.scr.every(s=>(t.st||{})[s]==='done'&&!(t.open||[]).includes(s));
-const doneTime=t=>{const v=Object.values(t.dt||{}).map(Date.parse).filter(Boolean);return v.length?Math.max(...v):Date.now()};
+const doneTime=t=>{const v=Object.values(t.dt||{}).map(Date.parse).filter(Boolean);return v.length?Math.max(...v):Date.parse(t.at)||Date.now()};
 
 let actx;
 function chime(){try{[[784,0],[1047,.28]].forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain(),t0=actx.currentTime+d;
