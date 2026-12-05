@@ -608,7 +608,7 @@ html.sbar .modal{padding-top:max(24px,40px)}
 
 <div id="toast"></div>
 <div id="kReadyBox"></div>
-<script type="module" src="sync.js?v=33"></script>
+<script type="module" src="sync.js?v=34"></script>
 <div id="printArea"></div>
 
 <script>
@@ -1098,7 +1098,7 @@ function kDetail(id){
     <div class="kpills">${pills}</div>
     <h4 class="kchh">À remettre au client<small>touchez chaque produit donné</small></h4>
     <div class="kchk">${list.map(x=>`<button class="kci ${got.has(x.k)?'on':''} ${x.st!=='done'?'wait':''}" data-ck="${esc(x.k)}" ${x.st!=='done'?'disabled':''}><span class="kbox">${ic(x.st!=='done'?'clock':'check')}</span><span class="ktx2"><b>${esc(x.n)}</b>${x.sm?`<small>${esc(x.sm)}</small>`:''}</span>${x.st!=='done'?`<span class="kwt">${x.st==='prep'?'En préparation':'Pas commencé'}</span>`:''}</button>`).join('')}</div></div>`,
-    [{id:'kServe',label:ic('check')+' Servi au client',cls:'ok',fn:()=>{if(list.some(x=>!got.has(x.k)))return false;delete kChk[id];setNotes(kNotes().filter(x=>x!==id))}},{label:'OK',cls:'pri'}]);
+    [{id:'kServe',label:ic('check')+' Servi au client',cls:'ok',fn:()=>{if(list.some(x=>!got.has(x.k)))return false;delete kChk[id];setNotes(kNotes().filter(x=>x!==id));kSend({k:'patch',id,v:{set:{served:true,servedAt:new Date().toISOString()}}})}},{label:'OK',cls:'pri'}]);
   const upd=()=>{const b=$('#kServe'),n=list.filter(x=>got.has(x.k)).length;b.disabled=n<list.length;b.title=b.disabled?'Cochez tous les produits':''};
   $('#eBody').querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{const k=b.dataset.ck;got.has(k)?got.delete(k):got.add(k);b.classList.toggle('on',got.has(k));upd()});
   upd();

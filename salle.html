@@ -82,8 +82,8 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 <div class="foot">Votre numéro de commande figure en haut de votre ticket.</div>
 <div id="call" hidden><div class="box"><div class="lbl">Commande</div><div class="num" id="cNum"></div><div class="msg">est prête !</div></div></div>
 <script type="module">
-import './sync.js?v=33';
-import {keepAwake} from './awake.js?v=33';
+import './sync.js?v=34';
+import {keepAwake} from './awake.js?v=34';
 const I={screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',check:'<path d="M20 6 9 17l-5-5"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${I[n]}</svg>`,$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -113,7 +113,7 @@ function nextCall(){if(calling||!queue.length)return;calling=true;const n=queue.
 
 function render(){
   const now=Date.now(),lim=now-12*36e5,prep=[],ready=[];
-  for(const t of all.values()){if(t.cancelled||Date.parse(t.at)<lim)continue;
+  for(const t of all.values()){if(t.cancelled||t.served||Date.parse(t.at)<lim)continue; // servie au client : retirée de l'écran
     if(isReady(t)){if(!readyAt.has(t.id)){readyAt.set(t.id,doneTime(t));if(!first&&now-doneTime(t)<120000)queue.push(t.num)}
       if(now-readyAt.get(t.id)<SHOW_MIN*6e4)ready.push(t)}
     else{readyAt.delete(t.id);prep.push(t)}}
