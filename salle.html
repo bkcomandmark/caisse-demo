@@ -26,6 +26,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 .logo{width:calc(var(--u)*4.6);height:calc(var(--u)*4.6);border-radius:calc(var(--u)*1.4);background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*2.4);font-weight:900;flex:none}
 .top h1{font-size:calc(var(--u)*2.8);font-weight:900;letter-spacing:-.02em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #clock{font-size:calc(var(--u)*2.8);font-weight:800;font-variant-numeric:tabular-nums;color:var(--mut)}
+#awake{font-size:calc(var(--u)*1.3);font-weight:800;padding:.5em 1em;border-radius:999px;background:var(--surface);color:#fbbf24}
 #net{font-size:calc(var(--u)*1.3);font-weight:800;padding:.5em 1em;border-radius:999px;background:var(--surface);color:#f87171}
 #board{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);gap:calc(var(--u)*1.6);padding:calc(var(--u)*.6) calc(var(--u)*2.2) calc(var(--u)*1.2)}
 .pan{min-height:0;border-radius:calc(var(--u)*2.6);display:flex;flex-direction:column;overflow:hidden}
@@ -72,7 +73,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 </head>
 <body>
 <div id="start"><div class="big"></div><h2 id="sTitle">Écran salle</h2><p id="sText">Touchez le bouton pour démarrer l’affichage des commandes pour les clients. Un carillon retentira à chaque commande prête.</p><button id="sGo">Démarrer</button></div>
-<div class="top"><div class="logo" id="logo"></div><h1 id="name">Vos commandes</h1><span id="net" hidden>Hors ligne</span><div id="clock"></div></div>
+<div class="top"><div class="logo" id="logo"></div><h1 id="name">Vos commandes</h1><span id="net" hidden>Hors ligne</span><button id="awake" hidden>Mise en veille possible</button><div id="clock"></div></div>
 <div id="board">
   <section class="pan" id="prep"><h2><span class="dot"></span><span>En préparation<small>Merci de patienter</small></span></h2><div class="list"></div></section>
   <section class="pan" id="ready"><h2 id="rTitle"></h2><div class="list"></div></section>
@@ -80,7 +81,8 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke
 <div class="foot">Votre numéro de commande figure en haut de votre ticket.</div>
 <div id="call" hidden><div class="box"><div class="lbl">Commande</div><div class="num" id="cNum"></div><div class="msg">est prête !</div></div></div>
 <script type="module">
-import './sync.js?v=22';
+import './sync.js?v=28';
+import {keepAwake} from './awake.js?v=28';
 const I={screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',check:'<path d="M20 6 9 17l-5-5"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${I[n]}</svg>`,$=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -99,10 +101,9 @@ let actx;
 function chime(){try{[[784,0],[1047,.28]].forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain(),t0=actx.currentTime+d;
   o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.35,t0+.03);g.gain.exponentialRampToValueAtTime(.0001,t0+1.1);
   o.connect(g).connect(actx.destination);o.start(t0);o.stop(t0+1.2)})}catch(e){}}
-let lock;async function wake(){try{lock=await navigator.wakeLock?.request('screen')}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
+const awake=on=>{$('#awake').hidden=on};
 $('#sGo').onclick=()=>{try{actx=new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
-  document.documentElement.requestFullscreen?.().catch(()=>{});wake();$('#start').hidden=true};
+  document.documentElement.requestFullscreen?.().catch(()=>{});keepAwake(awake);$('#start').hidden=true};
 
 // Annonce en grand, une commande après l'autre
 function nextCall(){if(calling||!queue.length)return;calling=true;const n=queue.shift();
@@ -125,6 +126,7 @@ function render(){
 }
 function tick(){const d=new Date();$('#clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes())}
 setInterval(tick,5000);tick();setInterval(render,20000); // fait disparaître les commandes prêtes depuis plus de 10 min
+$('#awake').onclick=()=>keepAwake(awake);
 function net(){$('#net').hidden=navigator.onLine}addEventListener('online',net);addEventListener('offline',net);net();
 
 (async()=>{

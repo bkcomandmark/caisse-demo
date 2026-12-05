@@ -52,7 +52,10 @@ async function firebaseApi() {
   const [{ initializeApp }, fs] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-firestore.js')]);
   const app = initializeApp(FIREBASE_CONFIG);
   let db;
-  try { db = fs.initializeFirestore(app, { localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) }); }
+  // Écrans cuisine / salle : cache en mémoire, plus réactif (le cache disque partagé entre onglets ralentit l'affichage, surtout sur iPhone).
+  // La caisse garde le cache disque pour ne perdre aucun envoi sans Internet.
+  const screen = /(kitchen|salle)\.html$/.test(location.pathname);
+  try { db = fs.initializeFirestore(app, { localCache: screen ? fs.memoryLocalCache() : fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() }) }); }
   catch (e) { db = fs.getFirestore(app); }
   const tickets = shop => fs.collection(db, 'shops', shop, 'tickets');
   const conv = ch => {

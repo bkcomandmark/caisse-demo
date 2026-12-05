@@ -92,7 +92,21 @@ body.remote #board{grid-template-columns:1fr;padding:4px 10px 14px}
 body.remote .col{display:none}body.remote .col.on{display:flex}
 body.remote .col h2{display:none}body.remote .col .cl{padding-top:12px}
 body.remote .cnt .pill{cursor:pointer;opacity:.6}body.remote .cnt .pill.on{opacity:1;box-shadow:inset 0 0 0 2px currentColor}
-body.remote .tk .tn{font-size:26px}body.remote .tk li{font-size:19px}
+/* téléphone : cartes compactes pour voir plus de commandes */
+body.remote .col .cl{gap:8px;padding:8px 2px 12px}
+body.remote .tk{border-width:2px;border-radius:16px}
+body.remote .tk header{padding:7px 10px;gap:8px}
+body.remote .tk .tn{font-size:21px}body.remote .tk .tag{font-size:10px;padding:3px 7px}body.remote .tk .tm{font-size:15px;padding:2px 7px}
+body.remote .tk .tc{padding:6px 10px 0;font-size:13px}
+body.remote .tk ul{padding:6px 10px 8px;gap:4px}
+body.remote .tk li{font-size:15px;gap:6px}body.remote .tk li b{min-width:26px}
+body.remote .tk li small{font-size:12.5px;margin-top:1px}body.remote .tk li small.sans{font-size:13px}
+body.remote .tk .act{min-height:44px;margin:0 8px 8px;border-radius:12px;font-size:16px;gap:6px}
+body.remote .tk .act .i{width:20px;height:20px}
+body.remote .tk.done li{font-size:14px}body.remote .tk.done .act{min-height:38px;font-size:14px}
+body.remote .top{padding:8px 10px;gap:10px}body.remote .top h1{font-size:18px}body.remote .top .logo{width:34px;height:34px;border-radius:12px}body.remote .top .sub{font-size:12px}
+body.remote .pill{height:32px;font-size:14px}
+@media (min-width:560px){body.remote .col .cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));align-content:start}}
 /* démarrage */
 #start{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:30px}
 #start .big{width:96px;height:96px;border-radius:30px;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;display:flex;align-items:center;justify-content:center}
@@ -107,7 +121,7 @@ body.remote .tk .tn{font-size:26px}body.remote .tk li{font-size:19px}
 <div class="top">
   <div class="logo"></div>
   <div class="grow"><h1 id="name">Écran cuisine</h1><div class="sub" id="sub"></div></div>
-  <div class="cnt"><button class="pill n on" data-tab="new" id="cNew"><i></i>0</button><button class="pill p" data-tab="prep" id="cPrep"><i></i>0</button><button class="pill d" data-tab="done" id="cDone"><i></i>0</button><span class="pill" id="net" hidden></span></div>
+  <div class="cnt"><button class="pill n on" data-tab="new" id="cNew"><i></i>0</button><button class="pill p" data-tab="prep" id="cPrep"><i></i>0</button><button class="pill d" data-tab="done" id="cDone"><i></i>0</button><span class="pill" id="net" hidden></span><button class="pill warn" id="awake" hidden title="Toucher pour réessayer">Mise en veille possible</button></div>
   <div id="clock"></div>
 </div>
 <div id="board">
@@ -117,7 +131,8 @@ body.remote .tk .tn{font-size:26px}body.remote .tk li{font-size:19px}
 </div>
 <div class="foot" id="foot" hidden>Les commandes se font avancer depuis le téléphone de l’équipier.</div>
 <script type="module">
-import './sync.js?v=22';
+import './sync.js?v=28';
+import {keepAwake} from './awake.js?v=28';
 const I={screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
   check:'<path d="M20 6 9 17l-5-5"/>',play:'<path d="M6 4l14 8-14 8z"/>',undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${I[n]}</svg>`,$=s=>document.querySelector(s);
@@ -142,13 +157,12 @@ let actx;
 function beep(n=3){try{for(let i=0;i<n;i++){const o=actx.createOscillator(),g=actx.createGain(),t0=actx.currentTime+i*.25;
   o.frequency.value=i%2?660:990;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.4,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+.2);
   o.connect(g).connect(actx.destination);o.start(t0);o.stop(t0+.22)}}catch(e){}}
-let lock;async function wake(){try{lock=await navigator.wakeLock?.request('screen')}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
+const awake=on=>{$('#awake').hidden=on};
 
 $('#sGo').onclick=()=>{
   try{actx=new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
   if(view!=='remote')document.documentElement.requestFullscreen?.().catch(()=>{});
-  wake();$('#start').hidden=true;
+  keepAwake(awake);$('#start').hidden=true;
 };
 
 function card(t){
@@ -186,6 +200,7 @@ function timers(){
 }
 setInterval(timers,1000);
 
+$('#awake').onclick=()=>keepAwake(awake);
 $('#board').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.closest('[data-id]').dataset.id,t=tickets.find(x=>x.id===id);if(!t)return;
   b.disabled=true;const st=b.dataset.act;
   if(st==='new')api.patch(shop,id,{set:{['st.'+sid]:'prep'}});
