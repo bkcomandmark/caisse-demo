@@ -301,18 +301,21 @@ html[data-theme=dark] .cpts{color:var(--acc2)}
 .lyrow{display:grid;grid-template-columns:auto 130px auto 100px auto 52px;gap:10px;align-items:center;font-weight:700;color:var(--mut)}
 .lyrow.rw2{grid-template-columns:90px auto 170px 110px 1fr 52px}
 .lyrow input,.lyrow select{padding:11px 12px;font-size:17px}
-/* gestion */
-.ahead{display:flex;align-items:center;gap:12px;padding:16px 22px;flex:none}
-#atabs{display:flex;gap:4px;background:var(--surface2);padding:5px;border-radius:20px;overflow-x:auto;scrollbar-width:none}
+/* gestion : onglets dans une barre latérale à gauche, contenu sur toute la hauteur */
+#admin{flex-direction:row}
+.ahead{display:flex;flex-direction:column;gap:10px;padding:14px 0 14px 14px;flex:none;width:126px;min-height:0}
+#atabs{display:flex;flex-direction:column;gap:4px;background:var(--surface2);padding:6px;border-radius:22px;overflow-y:auto;scrollbar-width:none;flex:1;min-height:0}
+#atabs::-webkit-scrollbar{display:none}
+#admin.histmode{flex-direction:column}#admin.histmode #atabs{display:none}#admin.histmode .ahead{width:auto;flex-direction:row;padding:14px 22px 0}#admin.histmode .atab.back{padding:0 20px}
 .seg{display:inline-flex;gap:4px;background:var(--surface2);padding:5px;border-radius:20px}
 .atab{height:50px;padding:0 16px;border-radius:15px;font-size:16px;font-weight:700;white-space:nowrap;color:var(--mut)}
-#atabs .atab{display:inline-flex;align-items:center;gap:8px}
-#atabs .atab .i{width:20px;height:20px;stroke-width:1.9}
+#atabs .atab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:auto;min-height:62px;padding:8px 4px;font-size:13px;white-space:normal;text-align:center;line-height:1.15;flex:none}
+#atabs .atab .i{width:22px;height:22px;stroke-width:1.9}
 .logoset{display:flex;align-items:center;gap:18px;margin-bottom:6px}.logoset .lprev{width:150px;height:96px;flex:none;border-radius:18px;background:#fff;border:2px dashed var(--line,#ddd);display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px;font-weight:700;padding:10px;text-align:center}.logoset .lprev img{max-width:100%;max-height:100%;object-fit:contain}.logoset .lbtns{display:flex;flex-direction:column;gap:10px;flex:1}
 .atab.on{background:var(--surface);color:var(--acc);box-shadow:var(--shadowS)}
 html[data-theme=dark] .atab.on{color:#fff;background:var(--surface3)}
-.atab.back{background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;height:60px;border-radius:18px;padding:0 20px;display:flex;align-items:center;gap:8px;flex:none}
-.abody{flex:1;overflow-y:auto;padding:6px 22px 60px}
+.atab.back{background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;height:60px;border-radius:18px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:6px;flex:none}
+.abody{flex:1;overflow-y:auto;padding:18px 22px 60px;min-width:0}
 .abar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .alist{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-bottom:18px}
 .aitem{display:flex;align-items:center;gap:14px;padding:12px;border-radius:20px;background:var(--surface);box-shadow:var(--shadowS);text-align:left;min-height:80px;width:100%}
@@ -1102,9 +1105,9 @@ const printOrder=o=>printHTML(receiptHTML(o));
 
 /* ================= Gestion ================= */
 let atab='products',histDay=dayKey(new Date()),statRange='today';
-const TABS=[['products','Produits','utensils'],['cats','Catégories','grid'],['groups','Options','sliders'],['kitchen','Cuisine','screen'],['customers','Clients','users'],['loyalty','Fidélité','gift'],['history','Historique','history'],['stats','Statistiques','chart'],['closure','Clôture','lock'],['settings','Réglages','gear']];
-$('#bHist').onclick=()=>{const go=()=>{atab='history';histDay=dayKey(new Date());show('#admin');renderAdmin();$('#abody').scrollTop=0};D.settings.pin?askPin(go):go()};
-$('#bAdmin').onclick=()=>{const go=()=>{show('#admin');renderAdmin()};D.settings.pin?askPin(go):go()};
+const TABS=[['products','Produits','utensils'],['cats','Catégories','grid'],['groups','Options','sliders'],['kitchen','Cuisine','screen'],['customers','Clients','users'],['loyalty','Fidélité','gift'],['stats','Statistiques','chart'],['closure','Clôture','lock'],['settings','Réglages','gear']];
+$('#bHist').onclick=()=>{const go=()=>{atab='history';$('#admin').classList.add('histmode');histDay=dayKey(new Date());show('#admin');renderAdmin();$('#abody').scrollTop=0};D.settings.pin?askPin(go):go()};
+$('#bAdmin').onclick=()=>{const go=()=>{$('#admin').classList.remove('histmode');if(atab==='history')atab='products';show('#admin');renderAdmin()};D.settings.pin?askPin(go):go()};
 $('#aBack').onclick=()=>{hide('#admin');renderAll()};
 $('#atabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){atab=b.dataset.t;renderAdmin();$('#abody').scrollTop=0}};
 function renderAdmin(){
