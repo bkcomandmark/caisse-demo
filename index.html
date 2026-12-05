@@ -164,6 +164,11 @@ html[data-theme=dark] .btn.blue{color:var(--acc2)}
 .och{min-height:74px;border-radius:18px;background:var(--surface2);border:2px solid transparent;font-size:18px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px;transition:transform .1s,background .15s}
 .och small{color:var(--price);font-size:14px}
 .och.on{background:var(--accSoft);border-color:var(--acc);color:var(--acc)}
+.ing .och{min-height:62px}
+.ing .och.out{background:rgba(239,68,68,.12);border-color:#ef4444;color:#ef4444}
+.ing .och.out .onm{text-decoration:line-through}
+.ing .och.out::after{content:'✕';position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:#ef4444;color:#fff;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.lo .sans,.rm{color:#ef4444;font-weight:700}
 .och{position:relative}
 .och.img{justify-content:flex-start;padding:6px 6px 10px;gap:4px}
 .och .oi{display:block;width:100%;aspect-ratio:16/10;border-radius:13px;overflow:hidden;margin-bottom:4px;background:var(--surface3)}
@@ -787,14 +792,14 @@ function renderCats(){
 function renderProducts(){
   const cat=D.categories.find(c=>c.id===curCat);
   const ps=D.products.filter(p=>p.active&&p.catId===curCat);
-  $('#grid').innerHTML=ps.length?ps.map(p=>`<button class="prod ${p.photo?'img':''}" data-id="${p.id}" style="--c:${cat?.color||'#888'}"><span class="pic">${p.photo?`<img src="${p.photo}" alt="">`:esc(p.emoji||'🍽️')}</span>${p.groupIds.length?'<span class="po">Options</span>':''}<span class="pn">${esc(p.name)}</span><span class="pp">${fmt(p.price)}</span></button>`).join('')
+  $('#grid').innerHTML=ps.length?ps.map(p=>`<button class="prod ${p.photo?'img':''}" data-id="${p.id}" style="--c:${cat?.color||'#888'}"><span class="pic">${p.photo?`<img src="${p.photo}" alt="">`:esc(p.emoji||'🍽️')}</span>${p.groupIds.length||p.ingredients?.length?'<span class="po">Options</span>':''}<span class="pn">${esc(p.name)}</span><span class="pp">${fmt(p.price)}</span></button>`).join('')
     :`<div class="empty">Aucun produit ici.<br>Ajoutez-en depuis ⚙️ Gestion → Produits.</div>`;
 }
 function renderCart(){
   $('#nextNum').textContent='Commande n°'+nextNum();
   $('#lines').innerHTML=cart.length?cart.map((l,i)=>`<div class="line ${l.key===lastKey?'hl':''}" data-i="${i}">
       <div class="ln">${esc(l.name)}</div><div class="lp">${fmt(l.unit*l.qty)}</div>
-      ${l.options.length?`<div class="lo">${l.options.map(o=>esc(o.name)+(o.price?' (+'+fmt(o.price)+')':'')).join(' · ')}</div>`:''}
+      ${l.options.length?`<div class="lo">${l.options.map(o=>o.rm?`<span class="sans">${esc(o.name)}</span>`:esc(o.name)+(o.price?' (+'+fmt(o.price)+')':'')).join(' · ')}</div>`:''}
       <div class="lq"><div class="step"><button data-a="minus">${ic('minus')}</button><span>${l.qty}</span><button data-a="plus">${ic('plus')}</button></div><button class="del" data-a="del">${ic('trash')}</button></div></div>`).join('')
     :`<div class="emptyT"><span class="ico">${ic('bag')}</span>Touchez un produit<br>pour démarrer la commande</div>`;
   $('#total').textContent=fmt(cartTotal());
@@ -821,8 +826,9 @@ $('#bPay').onclick=()=>openPay();
 let opt=null;
 function openOptions(p){
   const base=p.groupIds.map(id=>D.groups.find(g=>g.id===id)).filter(g=>g&&g.choices.length);
-  if(!base.length){addToCart(p,[]);return}
-  opt={p,base,groups:[],sel:{},qty:1};
+  const ing=(p.ingredients||[]).filter(Boolean);
+  if(!base.length&&!ing.length){addToCart(p,[]);return}
+  opt={p,base,ing,out:[],groups:[],sel:{},qty:1};
   $('#optTitle').textContent=p.name+' · '+fmt(p.price);
   renderOptBody();updOpt();show('#optModal');$('#optBody').scrollTop=0;
 }
@@ -838,12 +844,15 @@ function renderOptBody(){
   opt.groups.forEach(g=>opt.sel[g.id]=opt.sel[g.id]||[]);
   const body=$('#optBody'),st=body.scrollTop;
   body.innerHTML=opt.groups.map(g=>{const rule=g.max===1?(g.min?'1 choix obligatoire':'1 choix au plus'):(g.min?`de ${g.min} à ${g.max} choix`:`jusqu'à ${g.max} choix`),sub=!opt.base.includes(g),s=opt.sel[g.id];
-    return `<section class="og ${s.length<g.min?'need':''} ${sub?'subg':''}" data-g="${g.id}"><h3>${sub?'↳ ':''}${esc(g.name)}<small>${rule}</small></h3><div class="ochoices">${g.choices.map(ch=>`<button class="och ${ch.photo||ch.color?'img':''} ${s.includes(ch.id)?'on':''}" data-c="${ch.id}">${ch.photo?`<span class="oi"><img src="${ch.photo}" alt=""></span>`:ch.color?`<span class="oi dot" style="--d:${ch.color}"><i></i></span>`:''}<span class="onm">${esc(ch.name)}</span>${ch.price?`<small>+${fmt(ch.price)}</small>`:''}</button>`).join('')}</div></section>`}).join('');
+    return `<section class="og ${s.length<g.min?'need':''} ${sub?'subg':''}" data-g="${g.id}"><h3>${sub?'↳ ':''}${esc(g.name)}<small>${rule}</small></h3><div class="ochoices">${g.choices.map(ch=>`<button class="och ${ch.photo||ch.color?'img':''} ${s.includes(ch.id)?'on':''}" data-c="${ch.id}">${ch.photo?`<span class="oi"><img src="${ch.photo}" alt=""></span>`:ch.color?`<span class="oi dot" style="--d:${ch.color}"><i></i></span>`:''}<span class="onm">${esc(ch.name)}</span>${ch.price?`<small>+${fmt(ch.price)}</small>`:''}</button>`).join('')}</div></section>`}).join('')
+    +(opt.ing.length?`<section class="og ing"><h3>Ingrédients<small>touchez pour retirer</small></h3><div class="ochoices">${opt.ing.map(n=>`<button class="och ${opt.out.includes(n)?'out':''}" data-ing="${esc(n)}"><span class="onm">${esc(n)}</span>${opt.out.includes(n)?'<small>retiré</small>':''}</button>`).join('')}</div></section>`:'');
   body.scrollTop=st;
 }
-function optList(){const r=[];for(const g of opt.groups)for(const ch of g.choices)if(opt.sel[g.id].includes(ch.id))r.push({id:ch.id,name:ch.name,price:ch.price,group:g.name});return r}
+function optList(){const r=[];for(const g of opt.groups)for(const ch of g.choices)if(opt.sel[g.id].includes(ch.id))r.push({id:ch.id,name:ch.name,price:ch.price,group:g.name});
+  for(const n of opt.ing)if(opt.out.includes(n))r.push({id:'sans:'+n,name:'Sans '+n.toLowerCase(),price:0,group:'Ingrédients retirés',rm:true});return r}
 function updOpt(){const unit=opt.p.price+sum(optList().map(o=>o.price));$('#optQty').textContent=opt.qty;$('#optAdd').textContent='Ajouter · '+fmt(unit*opt.qty);$('#optAdd').disabled=opt.groups.some(g=>opt.sel[g.id].length<g.min)}
-$('#optBody').onclick=e=>{const b=e.target.closest('.och');if(!b)return;const sec=b.closest('.og'),g=opt.groups.find(x=>x.id===sec.dataset.g),id=b.dataset.c;let s=opt.sel[g.id];
+$('#optBody').onclick=e=>{const b=e.target.closest('.och');if(!b)return;
+  if(b.dataset.ing!=null){const n=b.dataset.ing,i=opt.out.indexOf(n);if(i<0)opt.out.push(n);else opt.out.splice(i,1);renderOptBody();updOpt();return}const sec=b.closest('.og'),g=opt.groups.find(x=>x.id===sec.dataset.g),id=b.dataset.c;let s=opt.sel[g.id];
   if(g.max===1)s=opt.sel[g.id]=(s[0]===id&&!g.min)?[]:[id];
   else if(s.includes(id))s.splice(s.indexOf(id),1);
   else if(s.length>=g.max){toast(`Maximum ${g.max} choix pour « ${g.name} »`,true);return}
@@ -1063,7 +1072,7 @@ function header(){const s=D.settings;return `${s.logo&&s.logoOnTicket!==false?`<
 function receiptHTML(o){
   return header()+`<div class="rc-row"><span>${dt(o.date)}</span><span>Ticket ${o.seq}</span></div>
   <div class="rc-c rc-big">COMMANDE N°${o.num}</div>${o.cancelled?'<div class="rc-c rc-big">*** VENTE ANNULÉE ***</div>':''}<div class="rc-hr"></div>
-  ${o.lines.map(l=>`<div class="rc-row"><span>${l.qty} x ${esc(l.name)}</span><span>${eur(l.unit*l.qty)}</span></div>${l.options.map(x=>`<div class="rc-sub">+ ${esc(x.name)}${x.price?' ('+eur(x.price)+')':''}</div>`).join('')}`).join('')}
+  ${o.lines.map(l=>`<div class="rc-row"><span>${l.qty} x ${esc(l.name)}</span><span>${eur(l.unit*l.qty)}</span></div>${l.options.map(x=>`<div class="rc-sub">${x.rm?'<b>'+esc(x.name.toUpperCase())+'</b>':'+ '+esc(x.name)}${x.price?' ('+eur(x.price)+')':''}</div>`).join('')}`).join('')}
   ${o.discount||o.reward?`<div class="rc-hr"></div><div class="rc-row"><span>Sous-total</span><span>${eur(o.subtotal??o.total)}</span></div><div class="rc-row"><span>Fidélité : ${esc(o.reward?.label||'remise')}</span><span>${o.discount?'-'+eur(o.discount):'offert'}</span></div>`:''}
   <div class="rc-hr"></div><div class="rc-row rc-big"><span>TOTAL TTC</span><span>${fmt(o.total)}</span></div>
   ${orderVat(o).map(v=>`<div class="rc-row"><span>dont TVA ${pct(v.rate)} (HT ${eur(v.ht)})</span><span>${eur(v.tva)}</span></div>`).join('')}
@@ -1119,13 +1128,16 @@ function editProduct(id){
       <label>Emoji (si pas de photo)<input id="eEmoji" data-nokb value="${esc(p.emoji)}"></label></div>
     <label>Catégorie<select id="eCat">${D.categories.map(c=>`<option value="${c.id}" ${c.id===p.catId?'selected':''}>${esc(c.emoji)} ${esc(c.name)}</option>`).join('')}</select></label>
     <div class="fsl">Options proposées pour ce produit</div><div class="fset">${D.groups.map(g=>`<label class="chk"><input type="checkbox" class="gchk" value="${g.id}" ${p.groupIds.includes(g.id)?'checked':''}>${esc(g.name)}</label>`).join('')||'<p class="mut">Créez d’abord des groupes dans l’onglet Options.</p>'}</div>
+    <label>Ingrédients que le client peut retirer<input id="eIng" value="${esc((p.ingredients||[]).join(', '))}" placeholder="ex : Salade, Tomate, Oignons"></label>
+    <p class="mut" style="margin:-6px 0 4px">Séparez-les par des virgules. À la caisse, il suffira de toucher un ingrédient pour le retirer (« Sans oignons »).</p>
     <label class="chk"><input type="checkbox" id="eActive" ${p.active?'checked':''}>Visible en caisse</label>`,
   [ ...(id?[{label:'🗑 Supprimer',cls:'dan',fn:()=>{if(!confirm('Supprimer « '+p.name+' » ?'))return false;D.products=D.products.filter(x=>x.id!==p.id);save('products');toast('Produit supprimé')}},
              {label:'⧉ Dupliquer',fn:()=>{const c={...structuredClone(D.products.find(x=>x.id===p.id)),id:uid(),name:p.name+' (copie)'};D.products.push(c);save('products');toast('Produit dupliqué')}}]:[]),
     CANCEL,
     {label:'Enregistrer',cls:'pri',fn:()=>{const name=$('#eName').value.trim();if(!name){toast('Indiquez un nom',true);return false}
       Object.assign(p,{name,price:toCents($('#ePrice').value),vat:+$('#eVat').value,emoji:$('#eEmoji').value.trim()||'🍽️',catId:$('#eCat').value,
-        groupIds:[...document.querySelectorAll('#eBody .gchk:checked')].map(x=>x.value),active:$('#eActive').checked});
+        groupIds:[...document.querySelectorAll('#eBody .gchk:checked')].map(x=>x.value),active:$('#eActive').checked,
+        ingredients:[...new Set($('#eIng').value.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1)))]});
       const i=D.products.findIndex(x=>x.id===p.id);if(i>=0)D.products[i]=p;else D.products.push(p);save('products');toast('Produit enregistré')}}]);
   $('#eFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{p.photo=await resizeImage(f);$('#ePh').innerHTML=ph()}catch(err){toast(err.message,true)}};
   $('#eNoPh').onclick=()=>{p.photo='';$('#ePh').innerHTML=ph()};

@@ -58,6 +58,7 @@ body:not(.remote) .cnt .pill.n,body:not(.remote) .cnt .pill.p,body:not(.remote) 
 .tk li{display:flex;gap:10px;font-size:22px;font-weight:700;line-height:1.2}
 .tk li b{min-width:38px;color:var(--acc2);font-weight:900}
 .tk li small{display:block;font-size:16px;font-weight:600;color:var(--mut);margin-top:3px}
+.tk li small.sans{color:var(--new);font-weight:900;font-size:17px;letter-spacing:.02em}
 .tk .act{margin:0 12px 12px;min-height:66px;border-radius:18px;font-size:21px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}
 .tk .act:active{transform:scale(.97)}
 /* nouvelle commande : bien visible */
@@ -154,7 +155,7 @@ function card(t){
   const st=stOf(t),items=(t.items||[]).filter(i=>i.s===sid);
   return `<article class="tk ${st}" data-id="${t.id}"><header><span class="tn">n°${esc(t.num)}</span><span class="tag">${LABEL[st]}</span><span class="tm" data-at="${esc(t.at)}"></span></header>
    ${t.cust?`<div class="tc">${esc(t.cust)}</div>`:''}
-   <ul>${items.map(i=>`<li><b>${i.q}×</b><span>${esc(i.n)}${i.f?`<small>↳ ${esc(i.f)}</small>`:''}${i.o&&i.o.length?`<small>${i.o.map(esc).join(' · ')}</small>`:''}</span></li>`).join('')}</ul>
+   <ul>${items.map(i=>`<li><b>${i.q}×</b><span>${esc(i.n)}${i.f?`<small>↳ ${esc(i.f)}</small>`:''}${i.o&&i.o.length?`<small>${i.o.filter(x=>!/^Sans /.test(x)).map(esc).join(' · ')}</small>`:''}${i.o&&i.o.some(x=>/^Sans /.test(x))?`<small class="sans">${i.o.filter(x=>/^Sans /.test(x)).map(x=>esc(x.toUpperCase())).join(' · ')}</small>`:''}</span></li>`).join('')}</ul>
    ${view!=='display'?`<button class="act" data-act="${st}">${ACT[st]}</button>`:''}</article>`;
 }
 const isOpen=t=>(t.open||[]).includes(sid);
