@@ -147,6 +147,7 @@ html[data-theme=dark] .tot span small{color:var(--acc2)}
 .mfoot{display:flex;gap:12px;padding:16px 26px 22px;border-top:1px solid var(--line);flex-wrap:wrap;align-items:center}
 .btn{min-height:64px;padding:0 26px;border-radius:18px;background:var(--surface2);font-size:20px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:transform .1s}
 .btn.pri{background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;flex:1;box-shadow:0 12px 24px -12px var(--acc)}
+.btn.ok{background:var(--okTxt);color:#fff;flex:1}.btn.ok svg{width:22px;height:22px}
 .btn.dan{background:var(--badSoft);color:var(--badTxt)}
 .btn.blue{background:var(--accSoft);color:var(--acc)}
 html[data-theme=dark] .btn.blue{color:var(--acc2)}
@@ -473,6 +474,19 @@ html.sbar .modal{padding-top:max(24px,40px)}
 .kready .ktx span{font-size:14px;color:var(--mut);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kready .kx{width:46px;height:46px;border-radius:14px;background:var(--surface2);display:flex;align-items:center;justify-content:center;flex:none}
 .kdet{display:flex;flex-direction:column;gap:12px}
+.kdet .kpills{display:flex;flex-wrap:wrap;gap:8px}
+.kpill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:14px;font-weight:800;background:var(--badSoft);color:var(--badTxt)}.kpill svg{width:16px;height:16px}
+.kpill.done{background:color-mix(in srgb,var(--okTxt) 16%,transparent);color:var(--okTxt)}.kpill.prep{background:#f59e0b22;color:#d97706}
+.kdet .kchh{display:flex;align-items:baseline;gap:10px;font-size:18px;margin-top:4px}.kdet .kchh small{color:var(--mut);font-size:14px;font-weight:600}
+.kchk{display:flex;flex-direction:column;gap:8px}
+.kci{display:flex;align-items:center;gap:14px;min-height:64px;padding:10px 16px;border-radius:18px;background:var(--surface2);text-align:left;border:2px solid transparent;transition:background .15s,transform .1s}
+.kci:active{transform:scale(.99)}
+.kci .kbox{width:34px;height:34px;flex:none;border-radius:50%;border:2.5px solid var(--mut);display:flex;align-items:center;justify-content:center;color:transparent}.kci .kbox svg{width:20px;height:20px}
+.kci.on{border-color:var(--okTxt);background:color-mix(in srgb,var(--okTxt) 10%,var(--surface2))}
+.kci.on .kbox{background:var(--okTxt);border-color:var(--okTxt);color:#fff}
+.kci b{font-size:18px;display:block}.kci small{display:block;color:var(--mut);font-weight:600;font-size:14px;margin-top:2px}
+.kci.on b{text-decoration:line-through;text-decoration-thickness:2px;opacity:.75}
+#eFoot .btn:disabled{opacity:.4;pointer-events:none}
 .kdet .kb{background:var(--surface2);border-radius:18px;padding:14px 16px}
 .kdet .kb h4{display:flex;align-items:center;gap:10px;font-size:18px;margin-bottom:8px}
 .kdet .kb h4 .st{margin-left:auto;font-size:13px;font-weight:900;letter-spacing:.4px;padding:5px 11px;border-radius:999px;color:#fff;background:var(--badTxt)}
@@ -588,7 +602,7 @@ html.sbar .modal{padding-top:max(24px,40px)}
 
 <div id="toast"></div>
 <div id="kReadyBox"></div>
-<script type="module" src="sync.js?v=28"></script>
+<script type="module" src="sync.js?v=29"></script>
 <div id="printArea"></div>
 
 <script>
@@ -1038,16 +1052,34 @@ function renderNotes(){
 document.addEventListener('click',e=>{const n=e.target.closest('[data-kn]');if(!n)return;const id=n.dataset.kn;
   if(e.target.closest('[data-kclose]'))setNotes(kNotes().filter(x=>x!==id));
   else if(e.target.closest('[data-kopen]'))kDetail(id)});
+// Détail d'une commande prête : checklist de ce qu'il faut remettre au client.
+const kChk={};
+function kServeList(t,o){
+  const subG=new Set(D.groups.flatMap(g=>g.choices.map(c=>c.sub)).filter(Boolean));
+  const ch=id=>{for(const g of D.groups){const c=g.choices.find(c=>c.id===id);if(c)return{c,g}}return{}};
+  const L=[];
+  if(o){o.lines.forEach((l,i)=>{const small=[],extra=[];
+    for(const x of l.options||[]){const {c,g}=ch(x.id),kp=c&&c.kp&&D.products.find(q=>q.id===c.kp);
+      if(kp)extra.push({k:i+'k'+x.id,n:l.qty+'× '+kp.name,sm:'Menu '+l.name});
+      if(g&&subG.has(g.id))extra.push({k:i+'s'+x.id,n:l.qty+'× '+x.name,sm:'Menu '+l.name});
+      else small.push(x.rm?x.name.toUpperCase():x.name)}
+    L.push({k:i+'',n:l.qty+'× '+l.name,sm:small.join(' · ')},...extra)})}
+  else t.items.forEach((x,i)=>L.push({k:'t'+i,n:x.q+'× '+x.n,sm:(x.o||[]).join(' · ')}));
+  return L}
 function kDetail(id){
   const t=kT.get(id);if(!t)return;const done=kDone(t),o=D.orders.find(x=>x.id===id);
-  const LAB={done:'PRÊT',prep:'EN PRÉPARATION',new:'EN ATTENTE'};
-  const blocks=t.scr.map(s=>{const st=done.includes(s)?'done':(t.st||{})[s]==='prep'?'prep':'new';
-    return`<div class="kb ${st}"><h4>${ic(st==='done'?'check':'clock')}${esc(scrName(s))}<span class="st">${LAB[st]}</span></h4><ul>${t.items.filter(i=>i.s===s).map(i=>`<li>${i.q}× ${esc(i.n)}${i.o&&i.o.length?`<small>${i.o.map(esc).join(' · ')}</small>`:''}</li>`).join('')}</ul></div>`}).join('');
-  const other=o?o.lines.filter(l=>{const p=D.products.find(x=>x.id===l.pid);return!p||!kScreensFor(p).length}):[];
-  const full=done.length===t.scr.length;
-  openModal(`Commande n°${t.num}${kCust(t)?' · '+esc(kCust(t)):''}`,`<div class="kdet"><p class="mut" style="font-size:16px;font-weight:700">${full?'Toute la commande est prête.':done.length+' partie'+(done.length>1?'s':'')+' prête'+(done.length>1?'s':'')+' sur '+t.scr.length+'.'}</p>${blocks}
-    ${other.length?`<div class="kb"><h4>${ic('bag')}À servir au comptoir<span class="st" style="background:var(--surface3);color:var(--txt)">SANS CUISINE</span></h4><ul>${other.map(l=>`<li>${l.qty}× ${esc(l.name)}${l.options.length?`<small>${l.options.map(x=>esc(x.name)).join(' · ')}</small>`:''}</li>`).join('')}</ul></div>`:''}</div>`,
-    [{label:'Fermer la notification',fn:()=>setNotes(kNotes().filter(x=>x!==id))},{label:'OK',cls:'pri'}]);
+  const LAB={done:'Prêt',prep:'En préparation',new:'En attente'};
+  const pills=t.scr.map(s=>{const st=done.includes(s)?'done':(t.st||{})[s]==='prep'?'prep':'new';
+    return`<span class="kpill ${st}">${ic(st==='done'?'check':'clock')}${esc(scrName(s))} · ${LAB[st]}</span>`}).join('');
+  const full=done.length===t.scr.length,list=kServeList(t,o),got=kChk[id]=kChk[id]||new Set();
+  openModal(`Commande n°${t.num}${kCust(t)?' · '+esc(kCust(t)):''}`,`<div class="kdet"><p class="mut" style="font-size:16px;font-weight:700">${full?'Toute la commande est prête.':done.length+' partie'+(done.length>1?'s':'')+' prête'+(done.length>1?'s':'')+' sur '+t.scr.length+'.'}</p>
+    <div class="kpills">${pills}</div>
+    <h4 class="kchh">À remettre au client<small>touchez chaque produit donné</small></h4>
+    <div class="kchk">${list.map(x=>`<button class="kci ${got.has(x.k)?'on':''}" data-ck="${esc(x.k)}"><span class="kbox">${ic('check')}</span><span class="ktx2"><b>${esc(x.n)}</b>${x.sm?`<small>${esc(x.sm)}</small>`:''}</span></button>`).join('')}</div></div>`,
+    [{id:'kServe',label:ic('check')+' Servi au client',cls:'ok',fn:()=>{if(list.some(x=>!got.has(x.k)))return false;delete kChk[id];setNotes(kNotes().filter(x=>x!==id))}},{label:'OK',cls:'pri'}]);
+  const upd=()=>{const b=$('#kServe'),n=list.filter(x=>got.has(x.k)).length;b.disabled=n<list.length;b.title=b.disabled?'Cochez tous les produits':''};
+  $('#eBody').querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{const k=b.dataset.ck;got.has(k)?got.delete(k):got.add(k);b.classList.toggle('on',got.has(k));upd()});
+  upd();
 }
 let actx;
 function beep(n=1){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();
@@ -1120,7 +1152,7 @@ function renderAdmin(){
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)hide('#'+c.dataset.close)});
 function openModal(title,html,actions=[]){
   $('#eTitle').textContent=title;$('#eBody').innerHTML=html;const f=$('#eFoot');f.innerHTML='';
-  for(const a of actions){const b=document.createElement('button');b.className='btn '+(a.cls||'');b.innerHTML=a.label;
+  for(const a of actions){const b=document.createElement('button');b.className='btn '+(a.cls||'');b.innerHTML=a.label;if(a.id)b.id=a.id;
     b.onclick=()=>{if(a.fn&&a.fn()===false)return;if(!a.keep)hide('#editModal');renderAdmin();renderAll()};f.appendChild(b)}
   show('#editModal');$('#eBody').scrollTop=0;
 }
