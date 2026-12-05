@@ -44,6 +44,7 @@ function localApi() {
     async putScreen(shop, sc) { const o = get(KS(shop)); o[sc.id] = sc; set(KS(shop), o); },
     async delScreen(shop, id) { const o = get(KS(shop)); delete o[id]; set(KS(shop), o); },
     watchScreenInfo: (shop, sid, cb) => sub(() => cb(get(KS(shop))[sid] || null)),
+    async listScreens(shop) { return Object.values(get(KS(shop))); },
   };
 }
 
@@ -69,6 +70,7 @@ async function firebaseApi() {
     watchDay: (shop, day, cb) => fs.onSnapshot(fs.query(tickets(shop), fs.where('day', '==', day)), list(cb), e => console.warn(e)),
     putScreen: (shop, sc) => fs.setDoc(fs.doc(db, 'shops', shop, 'screens', sc.id), sc),
     delScreen: (shop, id) => fs.deleteDoc(fs.doc(db, 'shops', shop, 'screens', id)),
+    listScreens: async shop => (await fs.getDocs(fs.collection(db, 'shops', shop, 'screens'))).docs.map(d => d.data()),
     watchScreenInfo: (shop, sid, cb) => fs.onSnapshot(fs.doc(db, 'shops', shop, 'screens', sid), d => cb(d.exists() ? d.data() : null), e => console.warn(e)),
   };
 }

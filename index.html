@@ -585,7 +585,7 @@ html.sbar .modal{padding-top:max(24px,40px)}
 
 <div id="toast"></div>
 <div id="kReadyBox"></div>
-<script type="module" src="sync.js"></script>
+<script type="module" src="sync.js?v=21"></script>
 <div id="printArea"></div>
 
 <script>
@@ -983,7 +983,7 @@ async function kFlush(){
   }catch(e){console.warn(e)}
   kBusy=false;
 }
-const screenInfo=sc=>({id:sc.id,name:sc.name,mode:sc.mode,theme:sc.theme||'dark'});
+const screenInfo=sc=>({id:sc.id,name:sc.name,mode:sc.mode,theme:sc.theme||'dark',cats:sc.cats||[],prods:sc.prods||[]});
 const kLink=(sc,v)=>new URL('kitchen.html',location.href).href+`?b=${D.settings.shopId}&e=${sc.id}&v=${v}`;
 // Alerte « commande prête » : dès qu'un écran cuisine termine sa partie, ou toute la commande.
 // La notification reste affichée jusqu'à ce qu'on la ferme ; un toucher ouvre le détail.
@@ -995,7 +995,14 @@ const scrName=id=>(D.screens||[]).find(x=>x.id===id)?.name||'Cuisine';
 async function kWatch(){
   if(!window.KSync||!D.settings)return;
   const api=await window.KSync.catch(()=>null);if(!api)return;kMode=api.mode;
-  if(!kWatch.pushed){kWatch.pushed=true;(D.screens||[]).forEach(sc=>api.putScreen(D.settings.shopId,screenInfo(sc)).catch(()=>{}))} // écrans connus du service en ligne
+  if(!kWatch.pushed){kWatch.pushed=true;(D.screens||[]).forEach(sc=>api.putScreen(D.settings.shopId,screenInfo(sc)).catch(()=>{})); // écrans connus du service en ligne
+    // Filet de sécurité : un écran présent en ligne mais absent de cet appareil est récupéré (mêmes liens).
+    api.listScreens?.(D.settings.shopId).then(list=>{const del=kOut().filter(o=>o.k==='delscreen').map(o=>o.id);
+      const miss=(list||[]).filter(x=>x&&x.id&&x.name&&!del.includes(x.id)&&!D.screens.some(s=>s.id===x.id));if(!miss.length)return;
+      miss.forEach(x=>D.screens.push({id:x.id,name:x.name,mode:x.mode||'touch',theme:x.theme||'dark',cats:x.cats||[],prods:x.prods||[],opts:[]}));save('screens');
+      if(typeof renderAdmin==='function'&&!$('#admin')?.hidden)try{renderAdmin()}catch(e){}
+      toast(miss.length>1?miss.length+' écrans cuisine récupérés':'Écran cuisine « '+miss[0].name+' » récupéré');
+      console.info('Écrans récupérés',miss.map(x=>x.name))}).catch(e=>console.warn('écrans',e))}
   const day=dayKey(new Date());if(day===kDay&&kUnwatch)return;
   kUnwatch?.();kDay=day;
   let seen;try{seen=JSON.parse(localStorage.getItem('kSeen')||'{}')}catch(e){seen={}}
