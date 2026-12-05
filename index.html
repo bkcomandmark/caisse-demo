@@ -430,6 +430,33 @@ html.sbar .modal{padding-top:max(24px,40px)}
 .askc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:10px 10px 4px;font-size:19px;font-weight:600}
 .askc .i{width:56px;height:56px;padding:14px;border-radius:20px;background:var(--accSoft);color:var(--acc)}
 .askc .mut{font-size:16px}
+
+/* écrans cuisine (gestion) */
+.klist{display:flex;flex-direction:column;gap:14px;max-width:980px}
+.kscr{gap:10px}
+.ksh{display:flex;align-items:center;gap:14px}.ksh .tx{flex:1;min-width:0}.ksh .tx b{display:block;font-size:19px}.ksh .tx span{color:var(--mut);font-size:14px}
+.ksh .th{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex:none}
+.ksh .th.gi{color:var(--acc);background:var(--accSoft)}.ksh .th .i{width:28px;height:28px}
+.klink{display:flex;align-items:center;gap:10px;background:var(--surface2);border-radius:18px;padding:10px 10px 10px 14px;flex-wrap:wrap}
+.klink .kli{color:var(--acc)}.klink .klt{flex:1;min-width:180px}.klink .klt b{display:block;font-size:16px}.klink .klt small{color:var(--mut);font-size:13px}
+.klink .btn2{background:var(--surface);min-height:46px;padding:0 14px;font-size:15px}.klink .btn2 .i{width:18px;height:18px}
+.kwarn{display:flex;gap:12px;align-items:flex-start;background:var(--warnSoft);color:var(--warnTxt);border-radius:18px;padding:14px 16px;margin:4px 0 14px;max-width:980px;font-size:15px}
+.ktypes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ktype{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px;border-radius:18px;background:var(--surface2);border:2px solid transparent}
+.ktype .i{color:var(--acc);width:28px;height:28px}.ktype b{font-size:17px}.ktype span{color:var(--mut);font-size:14px;line-height:1.35}
+.ktype.on{border-color:var(--acc);background:var(--accSoft)}
+.kcat{margin-bottom:10px}.kcat .kall{padding:6px 0}.kcat .kall small{font-weight:600;font-size:13px}
+.kgn{font-weight:800;margin:6px 0 4px}
+.fsl small{font-weight:600}
+.fset input:disabled{opacity:1}.fset label:has(input:disabled){opacity:.55}
+.qrbox{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+#qrImg{width:min(320px,70vw);aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:18px;padding:10px}
+#qrImg svg{width:100%;height:100%}
+.qrbox code{font-size:13px;word-break:break-all;background:var(--surface2);padding:10px 12px;border-radius:12px;max-width:100%;-webkit-user-select:all;user-select:all}
+/* alerte « commande prête » */
+#kReadyBox{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:10px;align-items:center;pointer-events:none}
+.kready{pointer-events:auto;display:flex;align-items:center;gap:12px;background:var(--okTxt);color:#fff;font-size:20px;font-weight:700;padding:14px 22px;border-radius:999px;box-shadow:var(--shadow);animation:pop .25s ease-out}
+.kready .i{width:26px;height:26px;stroke-width:3}
 </style>
 </head>
 <body>
@@ -538,6 +565,8 @@ html.sbar .modal{padding-top:max(24px,40px)}
 </div>
 
 <div id="toast"></div>
+<div id="kReadyBox"></div>
+<script type="module" src="sync.js"></script>
 <div id="printArea"></div>
 
 <script>
@@ -575,6 +604,11 @@ const P={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.
   grid:'<rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/>',
   users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
   gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+  screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+  copy:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+  qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
+  ext:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   history:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5M12 7v5l4 2"/>',
   chart:'<path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"/>',
   lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
@@ -592,7 +626,7 @@ const store={db:null,
   open(){return new Promise((res,rej)=>{const r=indexedDB.open('caisse-db',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
   get(k){return new Promise((res,rej)=>{const r=this.db.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
   set(k,v){return new Promise((res,rej)=>{const t=this.db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}};
-const KEYS=['categories','products','groups','orders','closures','settings','customers'];
+const KEYS=['categories','products','groups','orders','closures','settings','customers','screens'];
 let D={};
 const DEFAULT_SETTINGS={shopName:'Mon Fast-Food',address:'1 rue Exemple\n75000 Paris',siret:'',footer:'Merci de votre visite !',pin:'',autoPrint:false,float:10000,lastNum:0,lastDay:'',seq:0};
 async function load(){
@@ -608,6 +642,8 @@ async function load(){
   if(!D.settings.menuDrink){const ch=D.groups.flatMap(g=>g.choices).find(c=>/boisson/i.test(c.name)&&!c.sub);
     if(ch){let dg=D.groups.find(g=>g.name==='Boisson du menu');if(!dg){dg=drinkGroup();D.groups.push(dg)}ch.sub=dg.id}
     D.settings.menuDrink=true;save('groups','settings')}
+  if(!Array.isArray(D.screens)){D.screens=[];save('screens')}
+  if(!D.settings.shopId){D.settings.shopId=uid()+uid()+uid();save('settings')} // identifiant secret, présent dans les liens des écrans
   try{navigator.storage?.persist?.()}catch(e){}
 }
 function save(...ks){ks.forEach(k=>store.set(k,D[k]).catch(e=>toast('Erreur de sauvegarde : '+e.message,true)))}
@@ -876,13 +912,72 @@ $('#pValidate').onclick=()=>{
   if(c){o.customerId=c.id;o.customerName=custName(c);o.pointsUsed=pay.reward?pay.reward.points:0;o.pointsEarned=pointsFor(pay.total);
     if(pay.reward)o.reward={label:rewardText(pay.reward),type:pay.reward.type,value:pay.reward.value,points:pay.reward.points};
     c.points=Math.max(0,(c.points||0)-o.pointsUsed+o.pointsEarned);c.lastVisit=o.date;o.pointsBalance=c.points;save('customers')}
+  const kt=routeOrder(o);if(kt){o.kt=true;kSend({k:'put',v:kt})}
   D.orders.push(o);save('orders','settings');
   cart=[];saveCart();renderCart();hide('#payScreen');showDone(o);
   if(s.autoPrint)printOrder(o);
 };
 // Annule une vente : reste dans l'historique (marquée annulée), exclue du CA, points du client corrigés.
+
+/* ================= Écrans cuisine ================= */
+// Répartit les articles d'une commande entre les écrans (par catégorie, produit ou option choisie).
+function routeOrder(o){
+  const items=[];
+  for(const l of o.lines){const p=D.products.find(x=>x.id===l.pid);
+    for(const sc of D.screens||[]){
+      if(sc.prods.includes(l.pid)||(p&&sc.cats.includes(p.catId)))items.push({s:sc.id,q:l.qty,n:l.name,o:(l.options||[]).map(x=>x.name)});
+      for(const op of l.options||[])if(sc.opts.includes(op.id))items.push({s:sc.id,q:l.qty,n:op.name,o:[],f:l.name});
+    }}
+  if(!items.length)return null;
+  const ids=[...new Set(items.map(i=>i.s))];
+  return{id:o.id,num:o.num,day:dayKey(o.date),at:o.date,cust:o.customerName||'',items,scr:ids,open:ids,st:Object.fromEntries(ids.map(i=>[i,'new'])),cancelled:false};
+}
+// File d'envoi conservée sur l'appareil : rien n'est perdu sans Internet ou si la page se recharge.
+const kOut=()=>{try{return JSON.parse(localStorage.getItem('kOut')||'[]')}catch(e){return[]}};
+function kSend(op){const q=kOut();q.push(op);localStorage.setItem('kOut',JSON.stringify(q));kFlush()}
+let kBusy=false;
+async function kFlush(){
+  if(kBusy||!window.KSync||!D.settings)return;kBusy=true;
+  try{const api=await window.KSync,shop=D.settings.shopId;let q;
+    while((q=kOut()).length){const op=q[0];
+      (op.k==='put'?api.put(shop,op.v):op.k==='screen'?api.putScreen(shop,op.v):op.k==='delscreen'?api.delScreen(shop,op.id):api.patch(shop,op.id,op.v)).catch(e=>console.warn('cuisine',e));
+      q.shift();localStorage.setItem('kOut',JSON.stringify(q))}
+  }catch(e){console.warn(e)}
+  kBusy=false;
+}
+const screenInfo=sc=>({id:sc.id,name:sc.name,mode:sc.mode});
+const kLink=(sc,v)=>new URL('kitchen.html',location.href).href+`?b=${D.settings.shopId}&e=${sc.id}&v=${v}`;
+// Alerte « commande prête » : toutes les parties d'une commande sont terminées en cuisine.
+let kUnwatch=null,kDay='',kMode='';
+async function kWatch(){
+  if(!window.KSync||!D.settings)return;
+  const api=await window.KSync.catch(()=>null);if(!api)return;kMode=api.mode;
+  if(!kWatch.pushed){kWatch.pushed=true;(D.screens||[]).forEach(sc=>api.putScreen(D.settings.shopId,screenInfo(sc)).catch(()=>{}))} // écrans connus du service en ligne
+  const day=dayKey(new Date());if(day===kDay&&kUnwatch)return;
+  kUnwatch?.();kDay=day;let first=true;
+  const seen=new Set(JSON.parse(localStorage.getItem('kReady')||'[]'));
+  kUnwatch=api.watchDay(D.settings.shopId,day,ts=>{
+    for(const t of ts){if(t.cancelled||!(t.scr||[]).length||(t.open||[]).length||seen.has(t.id))continue;
+      seen.add(t.id);if(!first||Date.now()-Date.parse(t.at)<3*36e5)readyBanner(t)}
+    first=false;localStorage.setItem('kReady',JSON.stringify([...seen].slice(-300)));
+  });
+}
+function readyBanner(t){
+  const b=document.createElement('button');b.className='kready';b.innerHTML=`${ic('check')}<span>Commande <b>n°${t.num}</b> prête${t.cust?' · '+esc(t.cust):''}</span>`;
+  b.onclick=()=>b.remove();$('#kReadyBox').appendChild(b);setTimeout(()=>b.remove(),20000);beep(2);
+}
+let actx;
+function beep(n=1){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();
+  for(let i=0;i<n;i++){const o=actx.createOscillator(),g=actx.createGain(),t0=actx.currentTime+i*.22;
+    o.frequency.value=880;o.type='sine';g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.3,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+.18);
+    o.connect(g).connect(actx.destination);o.start(t0);o.stop(t0+.2)}}catch(e){}}
+addEventListener('pointerdown',()=>{try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}},{once:true});
+addEventListener('ksync',()=>{kFlush();kWatch()});
+setInterval(()=>{kFlush();kWatch()},30000);
+
 function cancelOrder(o){
   o.cancelled=true;o.cancelledAt=new Date().toISOString();
+  if(o.kt)kSend({k:'patch',id:o.id,v:{set:{cancelled:true}}}); // les écrans cuisine l'affichent « ANNULÉE »
   const c=o.customerId&&D.customers.find(x=>x.id===o.customerId);if(c){c.points=Math.max(0,(c.points||0)-(o.pointsEarned||0)+(o.pointsUsed||0));save('customers')}
   save('orders');toast('Vente annulée'+(c&&(o.pointsEarned||o.pointsUsed)?' · points du client corrigés':''));
 }
@@ -929,14 +1024,14 @@ const printOrder=o=>printHTML(receiptHTML(o));
 
 /* ================= Gestion ================= */
 let atab='products',histDay=dayKey(new Date()),statRange='today';
-const TABS=[['products','Produits','utensils'],['cats','Catégories','grid'],['groups','Options','sliders'],['customers','Clients','users'],['loyalty','Fidélité','gift'],['history','Historique','history'],['stats','Statistiques','chart'],['closure','Clôture','lock'],['settings','Réglages','gear']];
+const TABS=[['products','Produits','utensils'],['cats','Catégories','grid'],['groups','Options','sliders'],['kitchen','Cuisine','screen'],['customers','Clients','users'],['loyalty','Fidélité','gift'],['history','Historique','history'],['stats','Statistiques','chart'],['closure','Clôture','lock'],['settings','Réglages','gear']];
 $('#bAdmin').onclick=()=>{const go=()=>{show('#admin');renderAdmin()};D.settings.pin?askPin(go):go()};
 $('#aBack').onclick=()=>{hide('#admin');renderAll()};
 $('#atabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){atab=b.dataset.t;renderAdmin();$('#abody').scrollTop=0}};
 function renderAdmin(){
   $('#atabs').innerHTML=TABS.map(([k,l,i])=>`<button class="atab ${k===atab?'on':''}" data-t="${k}">${ic(i)}<span>${l}</span></button>`).join('');
   const el=$('#abody');el.onclick=null;el.onchange=null;
-  ({products:admProducts,cats:admCats,groups:admGroups,customers:admCustomers,loyalty:admLoyalty,history:admHistory,stats:admStats,closure:admClosure,settings:admSettings})[atab](el);
+  ({products:admProducts,cats:admCats,groups:admGroups,kitchen:admKitchen,customers:admCustomers,loyalty:admLoyalty,history:admHistory,stats:admStats,closure:admClosure,settings:admSettings})[atab](el);
 }
 document.addEventListener('click',e=>{const c=e.target.closest('[data-close]');if(c)hide('#'+c.dataset.close)});
 function openModal(title,html,actions=[]){
@@ -1194,6 +1289,68 @@ function zHTML(z){const s=z.summary,exp=z.float+s.cash;
 /* ----- Réglages ----- */
 const ACCENTS=[['Violet','#7c3aed'],['Indigo','#4f46e5'],['Bleu','#2563eb'],['Turquoise','#0d9488'],['Vert','#16a34a'],['Orange','#ea580c'],['Rouge','#dc2626'],['Rose','#db2777'],['Brun','#92400e'],['Graphite','#334155']];
 function setColor(k,v){localStorage.setItem(k,v);applyColors();renderAdmin()}
+
+/* ----- Écrans cuisine ----- */
+const KMODES={touch:'Écran tactile ou tablette',remote:'Écran d’affichage + téléphone'};
+function kSummary(sc){
+  const n=[...sc.cats.map(id=>{const c=D.categories.find(x=>x.id===id);return c&&(c.name+' (tout)')}),
+    ...sc.prods.map(id=>D.products.find(x=>x.id===id)?.name),
+    ...sc.opts.map(id=>D.groups.flatMap(g=>g.choices).find(x=>x.id===id)?.name)].filter(Boolean);
+  return n.length?n.join(', '):'Aucun produit choisi';
+}
+function admKitchen(el){
+  const linkRow=(sc,v,icon,label,hint)=>`<div class="klink"><span class="kli">${ic(icon)}</span><span class="klt"><b>${label}</b><small>${hint}</small></span>
+    <button class="btn2" data-kopen="${kLink(sc,v)}">${ic('ext')} Ouvrir</button><button class="btn2" data-kcopy="${kLink(sc,v)}">${ic('copy')} Copier</button><button class="btn2" data-kqr="${kLink(sc,v)}" data-kname="${esc(sc.name)} · ${label}">${ic('qr')} QR code</button></div>`;
+  el.innerHTML=`<div class="abar"><button class="btn pri sm" id="kNew">＋ Nouvel écran</button><span class="mut">Chaque écran reçoit en temps réel uniquement les articles choisis.</span></div>
+   ${kMode==='local'?`<div class="kwarn">${ic('screen')}<span><b>Mode test.</b> Les écrans fonctionnent pour l’instant uniquement dans ce navigateur (autre onglet). Ils fonctionneront sur tous vos appareils une fois la connexion Firebase activée.</span></div>`:''}
+   <div class="klist">${(D.screens||[]).map(sc=>`<div class="card kscr">
+     <div class="ksh"><span class="th gi">${ic(sc.mode==='remote'?'phone':'screen')}</span><span class="tx"><b>${esc(sc.name)}</b><span>${KMODES[sc.mode]} · ${esc(kSummary(sc))}</span></span><button class="btn2" data-kedit="${sc.id}">Modifier</button></div>
+     ${sc.mode==='remote'?linkRow(sc,'display','screen','Écran d’affichage','À ouvrir sur l’écran de la cuisine')+linkRow(sc,'remote','phone','Téléphone de l’équipier','Pour faire avancer les commandes'):linkRow(sc,'touch','screen','Écran tactile','À ouvrir sur l’écran ou la tablette de la cuisine')}
+   </div>`).join('')||`<div class="card"><p class="mut">Aucun écran pour l’instant. Créez par exemple un écran « Friteuse » qui reçoit les frites et nuggets, et un écran « Tacos & Burgers ».</p></div>`}</div>`;
+  $('#kNew').onclick=()=>editScreen();
+  el.onclick=e=>{const b=e.target.closest('[data-kedit],[data-kopen],[data-kcopy],[data-kqr]');if(!b)return;
+    if(b.dataset.kedit)editScreen(b.dataset.kedit);
+    else if(b.dataset.kopen)window.open(b.dataset.kopen,'_blank');
+    else if(b.dataset.kcopy)navigator.clipboard.writeText(b.dataset.kcopy).then(()=>toast('Lien copié'),()=>prompt('Copiez ce lien :',b.dataset.kcopy));
+    else showQR(b.dataset.kqr,b.dataset.kname)};
+}
+function loadScript(src){return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>ko(new Error('Chargement impossible (Internet ?)'));document.head.appendChild(s)})}
+async function showQR(url,name){
+  openModal('QR code · '+name,`<div class="qrbox"><div id="qrImg" class="mut">Création du QR code…</div><p>Scannez avec l’appareil de la cuisine, ou ouvrez ce lien :</p><code>${esc(url)}</code></div>`,[{label:'Fermer',cls:'pri'}]);
+  try{if(!window.qrcode)await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js');
+    const q=qrcode(0,'M');q.addData(url);q.make();$('#qrImg').innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}
+  catch(e){$('#qrImg').textContent=e.message}
+}
+function editScreen(id){
+  const sc=id?structuredClone(D.screens.find(x=>x.id===id)):{id:uid(),name:'',mode:'touch',cats:[],prods:[],opts:[]};
+  const chk=(cls,v,on,label)=>`<label class="chk"><input type="checkbox" class="${cls}" value="${v}" ${on?'checked':''}>${label}</label>`;
+  openModal(id?'Modifier l’écran':'Nouvel écran cuisine',`
+   <label>Nom de l’écran<input id="kName" placeholder="ex : Friteuse, Tacos, Grill…" value="${esc(sc.name)}"></label>
+   <div class="fsl">Type d’écran</div>
+   <div class="ktypes" id="kTypes">${Object.entries({touch:['screen','L’équipier touche directement les commandes à l’écran. 1 lien.'],remote:['phone','Un écran non tactile affiche les commandes ; l’équipier les fait avancer depuis son téléphone. 2 liens.']}).map(([k,[i,d]])=>
+     `<button class="ktype ${sc.mode===k?'on':''}" data-km="${k}">${ic(i)}<b>${KMODES[k]}</b><span>${d}</span></button>`).join('')}</div>
+   <div class="fsl">Produits envoyés sur cet écran</div>
+   <div id="kProds">${D.categories.map(c=>{const all=sc.cats.includes(c.id),ps=D.products.filter(p=>p.catId===c.id);return`<div class="kcat">
+     <label class="chk kall"><input type="checkbox" class="kc" value="${c.id}" ${all?'checked':''}><span>${esc(c.emoji||'')} <b>${esc(c.name)}</b> <small class="mut">toute la catégorie</small></span></label>
+     ${ps.length?`<div class="fset">${ps.map(p=>chk('kp',p.id,all||sc.prods.includes(p.id),esc(p.name))).join('')}</div>`:''}</div>`}).join('')}</div>
+   <div class="fsl">Options envoyées sur cet écran <small>(ex : « Menu frites + boisson » pour que la friteuse reçoive les frites des menus)</small></div>
+   <div>${D.groups.map(g=>`<div class="kcat"><div class="kgn">${esc(g.name)}</div><div class="fset">${g.choices.map(ch=>chk('ko',ch.id,sc.opts.includes(ch.id),esc(ch.name))).join('')}</div></div>`).join('')}</div>`,
+   [...(id?[{label:'🗑 Supprimer',cls:'dan',fn:()=>{if(!confirm('Supprimer l’écran « '+sc.name+' » ? Ses liens ne fonctionneront plus.'))return false;
+      D.screens=D.screens.filter(x=>x.id!==sc.id);save('screens');kSend({k:'delscreen',id:sc.id});toast('Écran supprimé')}}]:[]),CANCEL,
+    {label:'Enregistrer',cls:'pri',fn:()=>{
+      sc.name=$('#kName').value.trim();if(!sc.name){toast('Donnez un nom à l’écran',true);return false}
+      sc.cats=[...document.querySelectorAll('#eBody .kc:checked')].map(x=>x.value);
+      sc.prods=[...document.querySelectorAll('#eBody .kp:checked')].map(x=>x.value).filter(pid=>!sc.cats.includes(D.products.find(p=>p.id===pid)?.catId));
+      sc.opts=[...document.querySelectorAll('#eBody .ko:checked')].map(x=>x.value);
+      if(!sc.cats.length&&!sc.prods.length&&!sc.opts.length){toast('Choisissez au moins un produit ou une option',true);return false}
+      const i=D.screens.findIndex(x=>x.id===sc.id);if(i>=0)D.screens[i]=sc;else D.screens.push(sc);save('screens');kSend({k:'screen',v:screenInfo(sc)});
+      toast(id?'Écran enregistré':'Écran créé : ses liens sont prêts')}}]);
+  $('#kTypes').onclick=e=>{const b=e.target.closest('[data-km]');if(!b)return;sc.mode=b.dataset.km;document.querySelectorAll('#kTypes .ktype').forEach(x=>x.classList.toggle('on',x===b))};
+  const sync=()=>document.querySelectorAll('#kProds .kcat').forEach(k=>{const all=k.querySelector('.kc').checked;k.querySelectorAll('.kp').forEach(x=>{if(all)x.checked=true;x.disabled=all})});
+  $('#kProds').onchange=e=>{if(e.target.classList.contains('kc')&&!e.target.checked)e.target.closest('.kcat').querySelectorAll('.kp').forEach(x=>x.checked=false);sync()};
+  sync();
+}
+
 function admSettings(el){
   const s=D.settings;
   const th=document.documentElement.dataset.theme,acc=localStorage.getItem('accent')||'#7c3aed',side=localStorage.getItem('sideStyle')||'auto';
@@ -1272,7 +1429,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
   $('#aBack').insertAdjacentHTML('afterbegin',ic('back'));
   $('#optMinus').innerHTML=ic('minus');$('#optPlus').innerHTML=ic('plus');
   try{await load()}catch(e){alert('Stockage local indisponible : '+e.message);seed()}
-  renderAll();wake();tick();setInterval(tick,15000);
+  renderAll();wake();tick();setInterval(tick,15000);kFlush();kWatch();
   if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>

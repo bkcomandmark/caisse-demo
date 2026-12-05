@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0e0d14">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.svg">
+<title>Écran cuisine</title>
+<style>
+:root{--r:22px;--font:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif}
+html[data-theme=dark]{--bg:#0e0d14;--surface:#191823;--surface2:#232130;--surface3:#2e2b3d;--line:#2a2837;--txt:#f2f0f8;--mut:#9592a8;--acc:#8b5cf6;--acc2:#a78bfa;--accSoft:#271e42;--price:#b9a2ff;--side:#191823;--sideTxt:#aaa6c0;--sideBtn:#232130;--okSoft:#0f2e1d;--okTxt:#4ade80;--warnSoft:#33260c;--warnTxt:#fbbf24;--badSoft:#341a1f;--badTxt:#f87171;--shadow:0 16px 40px -18px rgba(0,0,0,.8);--shadowS:0 6px 18px -10px rgba(0,0,0,.7);--scrim:rgba(0,0,0,.6);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:var(--font);-webkit-user-select:none;user-select:none}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.35;pointer-events:none}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+:root{--new:#ef4444;--newSoft:#3a1518;--prep:#f59e0b;--prepSoft:#33260c}
+/* en-tête */
+.top{display:flex;align-items:center;gap:14px;padding:16px 22px;flex:none}
+.top .logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;display:flex;align-items:center;justify-content:center}
+.top h1{font-size:26px;font-weight:800;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sub{color:var(--mut);font-weight:700;font-size:14px}
+.top .grow{flex:1;min-width:0}
+.cnt{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:999px;background:var(--surface);font-weight:800;font-size:17px;white-space:nowrap}
+.pill i{width:12px;height:12px;border-radius:50%;background:currentColor}
+.pill.n{color:#ff8a8a}.pill.p{color:var(--prep)}
+.pill.warn{background:var(--warnSoft);color:var(--warnTxt);font-size:14px}
+.pill.off{background:var(--badSoft);color:var(--badTxt);font-size:14px}
+#clock{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;min-width:84px;text-align:right}
+.rc{height:48px;padding:0 18px;border-radius:16px;background:var(--surface);font-weight:700;display:inline-flex;align-items:center;gap:8px}
+/* tickets */
+#list{flex:1;overflow-y:auto;padding:4px 22px 28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px;align-content:start}
+.tk{background:var(--surface);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadowS);border:3px solid transparent;animation:pop .25s ease-out}
+.tk header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--surface2)}
+.tk .tn{font-size:30px;font-weight:900;letter-spacing:-.5px}
+.tk .tag{white-space:nowrap;font-size:13px;font-weight:900;letter-spacing:.6px;padding:5px 10px;border-radius:999px;background:var(--surface3)}
+.tk .tm{margin-left:auto;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:10px}
+.tk .tm.warn{background:var(--warnSoft);color:var(--warnTxt)}.tk .tm.late{background:var(--badTxt);color:#fff}
+.tk .tc{padding:10px 16px 0;color:var(--mut);font-weight:700;font-size:15px}
+.tk ul{list-style:none;padding:10px 16px 14px;display:flex;flex-direction:column;gap:10px;flex:1}
+.tk li{display:flex;gap:10px;font-size:22px;font-weight:700;line-height:1.2}
+.tk li b{min-width:38px;color:var(--acc2);font-weight:900}
+.tk li small{display:block;font-size:16px;font-weight:600;color:var(--mut);margin-top:3px}
+.tk .act{margin:0 12px 12px;min-height:66px;border-radius:18px;font-size:21px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}
+.tk .act:active{transform:scale(.97)}
+/* nouvelle commande : bien visible */
+.tk.new{border-color:var(--new);animation:pop .25s ease-out,glow 1.4s ease-in-out infinite}
+.tk.new header{background:var(--new);color:#fff}.tk.new .tag{background:rgba(255,255,255,.25);color:#fff}
+.tk.new .tm{color:#fff}.tk.new .tm.warn,.tk.new .tm.late{background:#fff;color:var(--new)}
+.tk.new .act{background:var(--new);color:#fff}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.0)}50%{box-shadow:0 0 0 8px rgba(239,68,68,.35)}}
+.tk.prep{border-color:var(--prep)}
+.tk.prep header{background:var(--prepSoft)}.tk.prep .tag{background:var(--prep);color:#1e1300}
+.tk.prep .act{background:var(--okTxt);color:#06210f}
+.tk.cancel{opacity:.85;background:repeating-linear-gradient(135deg,var(--surface) 0 18px,var(--surface2) 18px 36px)}
+.tk.cancel header{background:var(--surface3)}.tk.cancel .tag{background:var(--badTxt);color:#fff}
+.tk.cancel ul{text-decoration:line-through;opacity:.6}
+.tk.cancel .act{background:var(--surface3)}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+.empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--mut);font-size:22px;font-weight:700;padding:12vh 0}
+.empty .i{width:64px;height:64px;padding:14px;border-radius:22px;background:var(--surface);color:var(--okTxt)}
+.foot{flex:none;text-align:center;color:var(--mut);font-size:14px;font-weight:600;padding:0 0 12px}
+body.flash::after{content:'';position:fixed;inset:0;border:10px solid var(--new);pointer-events:none;animation:fl .9s ease-out 2 forwards}
+@keyframes fl{from{opacity:1}to{opacity:0}}
+body.display{cursor:none}
+/* téléphone de l'équipier */
+body.remote .top{padding:12px 14px;flex-wrap:wrap}body.remote .top h1{font-size:21px}body.remote #clock{display:none}
+body.remote .top .logo{width:40px;height:40px}
+body.remote .cnt{order:5;width:100%}body.remote .pill{height:36px;padding:0 12px;font-size:15px}body.remote .rc{height:40px}
+body{overflow-x:hidden}
+body.remote #list{grid-template-columns:1fr;padding:4px 12px 24px;gap:12px}
+body.remote .tk .tn{font-size:26px}body.remote .tk li{font-size:19px}
+/* démarrage */
+#start{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:30px}
+#start .big{width:96px;height:96px;border-radius:30px;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;display:flex;align-items:center;justify-content:center}
+#start .big .i{width:48px;height:48px}
+#start h2{font-size:34px;font-weight:800;letter-spacing:-.5px}
+#start p{color:var(--mut);font-size:18px;max-width:520px;line-height:1.45}
+#start button{min-height:72px;padding:0 40px;border-radius:22px;font-size:22px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--acc2),var(--acc));box-shadow:0 12px 24px -12px var(--acc)}
+</style>
+</head>
+<body>
+<div id="start"><div class="big"></div><h2 id="sTitle">Écran cuisine</h2><p id="sText">Touchez le bouton pour démarrer l’écran. Le son d’alerte des nouvelles commandes sera activé.</p><button id="sGo">Démarrer</button></div>
+<div class="top">
+  <div class="logo"></div>
+  <div class="grow"><h1 id="name">Écran cuisine</h1><div class="sub" id="sub"></div></div>
+  <div class="cnt"><span class="pill n" id="cNew"><i></i>0 nouvelle</span><span class="pill p" id="cPrep"><i></i>0 en cours</span><span class="pill" id="net" hidden></span></div>
+  <button class="rc" id="recall" hidden disabled></button>
+  <div id="clock"></div>
+</div>
+<div id="list"></div>
+<div class="foot" id="foot" hidden>Les commandes se font avancer depuis le téléphone de l’équipier.</div>
+<script type="module">
+import './sync.js';
+const I={screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',play:'<path d="M6 4l14 8-14 8z"/>',undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24">${I[n]}</svg>`,$=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const q=new URLSearchParams(location.search),shop=q.get('b'),sid=q.get('e'),view=['display','remote','touch'].includes(q.get('v'))?q.get('v'):'touch';
+document.body.classList.add(view);
+const ICON=view==='remote'?'phone':'screen';
+$('#start .big').innerHTML=ic(ICON);$('.top .logo').innerHTML=ic(ICON);
+$('#sub').textContent=view==='display'?'Écran d’affichage':view==='remote'?'Commande à distance':'Écran tactile';
+$('#foot').hidden=view!=='display';
+if(view!=='display'){$('#recall').hidden=false;$('#recall').innerHTML=ic('undo')+'Rappeler'}
+if(view==='remote')$('#sText').textContent='Touchez le bouton pour démarrer. Depuis ce téléphone, vous faites avancer les commandes affichées sur l’écran de la cuisine.';
+
+let api,tickets=[],known=null,lastDone=[],name='';
+const LABEL={new:'NOUVELLE',prep:'EN COURS',cancel:'ANNULÉE'};
+const ACT={new:ic('play')+'Commencer',prep:ic('check')+'Terminé',cancel:ic('x')+'Retirer'};
+const stOf=t=>t.cancelled?'cancel':(t.st&&t.st[sid])||'new';
+
+// Son d'alerte (activé au démarrage, les navigateurs exigent un toucher)
+let actx;
+function beep(n=3){try{for(let i=0;i<n;i++){const o=actx.createOscillator(),g=actx.createGain(),t0=actx.currentTime+i*.25;
+  o.frequency.value=i%2?660:990;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.4,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+.2);
+  o.connect(g).connect(actx.destination);o.start(t0);o.stop(t0+.22)}}catch(e){}}
+let lock;async function wake(){try{lock=await navigator.wakeLock?.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
+
+$('#sGo').onclick=()=>{
+  try{actx=new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
+  if(view!=='remote')document.documentElement.requestFullscreen?.().catch(()=>{});
+  wake();$('#start').hidden=true;
+};
+
+function card(t){
+  const st=stOf(t),items=(t.items||[]).filter(i=>i.s===sid);
+  return `<article class="tk ${st}" data-id="${t.id}"><header><span class="tn">n°${esc(t.num)}</span><span class="tag">${LABEL[st]}</span><span class="tm" data-at="${esc(t.at)}"></span></header>
+   ${t.cust?`<div class="tc">${esc(t.cust)}</div>`:''}
+   <ul>${items.map(i=>`<li><b>${i.q}×</b><span>${esc(i.n)}${i.f?`<small>↳ ${esc(i.f)}</small>`:''}${i.o&&i.o.length?`<small>${i.o.map(esc).join(' · ')}</small>`:''}</span></li>`).join('')}</ul>
+   ${view!=='display'?`<button class="act" data-act="${st}">${ACT[st]}</button>`:''}</article>`;
+}
+function render(){
+  $('#list').innerHTML=tickets.length?tickets.map(card).join(''):`<div class="empty">${ic('check')}Aucune commande en attente</div>`;
+  const n=tickets.filter(t=>stOf(t)==='new').length,p=tickets.filter(t=>stOf(t)==='prep').length;
+  $('#cNew').lastChild.textContent=n+(n>1?' nouvelles':' nouvelle');$('#cPrep').lastChild.textContent=p+' en cours';
+  $('#recall').disabled=!lastDone.length;timers();
+}
+function timers(){
+  const now=Date.now(),d=new Date();$('#clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
+  document.querySelectorAll('[data-at]').forEach(e=>{const s=Math.max(0,Math.floor((now-Date.parse(e.dataset.at))/1000));
+    e.textContent=pad(Math.floor(s/60))+':'+pad(s%60);e.classList.toggle('warn',s>=300&&s<600);e.classList.toggle('late',s>=600)});
+}
+setInterval(timers,1000);
+
+$('#list').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.closest('[data-id]').dataset.id,t=tickets.find(x=>x.id===id);if(!t)return;
+  b.disabled=true;const st=b.dataset.act;
+  if(st==='new')api.patch(shop,id,{set:{['st.'+sid]:'prep'}});
+  else if(st==='prep'){lastDone.push(id);lastDone=lastDone.slice(-10);$('#recall').disabled=false;api.patch(shop,id,{set:{['st.'+sid]:'done'},rm:{open:sid}})}
+  else api.patch(shop,id,{rm:{open:sid}});
+};
+$('#recall').onclick=()=>{const id=lastDone.pop();if(id)api.patch(shop,id,{set:{['st.'+sid]:'prep'},add:{open:sid}});$('#recall').disabled=!lastDone.length};
+
+function net(){const e=$('#net');if(api?.mode==='local'){e.hidden=false;e.className='pill warn';e.textContent='Mode test (ce navigateur)'}
+  else if(!navigator.onLine){e.hidden=false;e.className='pill off';e.textContent='Hors ligne'}else e.hidden=true}
+addEventListener('online',net);addEventListener('offline',net);
+
+(async()=>{
+  if(!shop||!sid){$('#sTitle').textContent='Lien incomplet';$('#sText').textContent='Ouvrez le lien de l’écran depuis Gestion › Cuisine sur la caisse.';$('#sGo').hidden=true;return}
+  try{api=await window.KSync}catch(e){$('#sTitle').textContent='Connexion impossible';$('#sText').textContent='Vérifiez la connexion Internet puis rechargez la page.';$('#sGo').textContent='Recharger';$('#sGo').onclick=()=>location.reload();return}
+  net();
+  api.watchScreenInfo(shop,sid,i=>{name=i?.name||'Écran cuisine';$('#name').textContent=name;$('#sTitle').textContent=name;document.title=name+' · Cuisine'});
+  api.watchScreen(shop,sid,ts=>{
+    const lim=Date.now()-12*36e5;
+    tickets=ts.filter(t=>Date.parse(t.at)>lim&&(t.items||[]).some(i=>i.s===sid)).sort((a,b)=>a.at<b.at?-1:1);
+    const fresh=known?tickets.filter(t=>!known.has(t.id)&&stOf(t)==='new'):[];
+    known=new Set(tickets.map(t=>t.id));
+    if(fresh.length){beep();document.body.classList.remove('flash');void document.body.offsetWidth;document.body.classList.add('flash')}
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
