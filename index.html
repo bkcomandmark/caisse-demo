@@ -99,7 +99,7 @@ html[data-theme=dark] .cat.on{background:var(--accSoft);color:#fff}
 @keyframes flash{0%{box-shadow:0 0 0 0 var(--acc)}40%{box-shadow:0 0 0 4px var(--acc)}100%{box-shadow:var(--shadowS)}}
 .empty{grid-column:1/-1;color:var(--mut);text-align:center;padding:60px;font-size:19px;line-height:1.5}
 #ticket{display:flex;flex-direction:column;background:var(--surface);border-radius:30px;box-shadow:var(--shadow);min-height:0;overflow:hidden}
-#tHead{padding:20px 22px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#tHead{padding:20px 22px 10px;display:flex;justify-content:flex-start;align-items:center;gap:10px}
 #tHead .tl{display:flex;align-items:center;gap:10px;min-width:0}#tHead .tl img{height:34px;max-width:64px;object-fit:contain;flex:none;border-radius:8px}
 #tHead .tl img:not([hidden])+h2{font-size:18px}
 #tHead h2{font-size:21px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -466,7 +466,7 @@ html.sbar .modal{padding-top:max(24px,40px)}
 .kready .kic{width:48px;height:48px;border-radius:15px;background:var(--kc);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
 .kready .kic .i{width:26px;height:26px;stroke-width:3}
 .kready .ktx{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:2px}
-.kready .ktx b{font-size:19px;font-weight:800}
+.kready .ktx b{font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kready .kcn{font-style:normal;color:var(--kc)}
 .kready .ktx span{font-size:14px;color:var(--mut);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kready .kx{width:46px;height:46px;border-radius:14px;background:var(--surface2);display:flex;align-items:center;justify-content:center;flex:none}
 .kdet{display:flex;flex-direction:column;gap:12px}
@@ -490,7 +490,7 @@ html.sbar .modal{padding-top:max(24px,40px)}
   </aside>
   <main id="main"><div id="mhead"><div id="catTitle"></div><div class="hright"><div id="clock"></div><button class="hbtn" id="bTheme" title="Thème clair / sombre"></button><button class="hbtn" id="bFull" title="Plein écran"></button></div></div><div id="grid"></div></main>
   <section id="ticket">
-    <div id="tHead"><div class="tl"><img id="shopLogo" alt="" hidden><h2 id="shopName"></h2></div><span id="nextNum"></span></div>
+    <div id="tHead"><div class="tl"><img id="shopLogo" alt="" hidden><h2 id="shopName" hidden></h2></div><span id="nextNum"></span></div>
     <div id="lines"></div>
     <div id="tFoot">
       <div class="tot"><span>Total<small id="nItems"></small></span><b id="total">0,00 €</b></div>
@@ -787,7 +787,7 @@ const nextNum=()=>(D.settings.lastDay===dayKey(new Date())?D.settings.lastNum:0)
 function renderAll(){const st=D.settings,bl=$('#brandLetter');$('#shopName').textContent=st.shopName;
   // Logo du commerçant : dans la barre latérale et en haut de la commande (sinon l'initiale du nom).
   bl.classList.toggle('logo',!!st.logo);bl.innerHTML=st.logo?`<img src="${st.logo}" alt="">`:esc((st.shopName.trim()[0]||'C').toUpperCase());
-  const sl=$('#shopLogo');sl.hidden=!st.logo;if(st.logo)sl.src=st.logo;else sl.removeAttribute('src');renderCats();renderProducts();renderCart()}
+  const sl=$("#shopLogo");sl.hidden=true;if(st.logo)sl.src=st.logo;else sl.removeAttribute('src');renderCats();renderProducts();renderCart()}
 function tick(){const d=new Date();$('#clock').innerHTML=`<b>${hm(d)}</b>${d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}`}
 function renderCats(){
   if(!D.categories.find(c=>c.id===curCat))curCat=D.categories[0]?.id;
@@ -1018,13 +1018,15 @@ async function kWatch(){
     localStorage.setItem('kSeen',JSON.stringify(seen));setNotes(notes);if(ring)beep(2);
   });
 }
+// Client de la commande : fiche à jour sur la caisse, sinon le nom envoyé en cuisine.
+const kCust=t=>{const o=D.orders.find(x=>x.id===t.id),c=o?.customerId&&(D.customers||[]).find(x=>x.id===o.customerId);return (c?custName(c):o?.customerName||t.cust||'').trim()};
 function renderNotes(){
   const box=$('#kReadyBox');if(!box)return;
   box.innerHTML=kNotes().filter(id=>kT.has(id)).reverse().map(id=>{const t=kT.get(id),done=kDone(t),full=done.length===t.scr.length;
     const wait=t.scr.filter(s=>!done.includes(s));
     return`<div class="kready ${full?'':'part'}" data-kn="${id}"><span class="kic">${ic(full?'check':'clock')}</span>
-      <button class="ktx" data-kopen><b>Commande n°${t.num} ${full?'prête':'en partie prête'}${t.cust?' · '+esc(t.cust):''}</b>
-      <span>${full?'Toute la commande est prête':'Prêt : '+done.map(s=>esc(scrName(s))).join(', ')+' · En cours : '+wait.map(s=>esc(scrName(s))).join(', ')} · voir le détail</span></button>
+      <button class="ktx" data-kopen><b>Commande n°${t.num}${kCust(t)?` · <em class="kcn">${esc(kCust(t).split(/\s+/)[0])}</em>`:''} ${full?'prête':''}</b>
+      <span>${full?'Toute la commande est prête':'En partie prête · Prêt : '+done.map(s=>esc(scrName(s))).join(', ')+' · En cours : '+wait.map(s=>esc(scrName(s))).join(', ')} · voir le détail</span></button>
       <button class="kx" data-kclose title="Fermer">${ic('x')}</button></div>`}).join('');
 }
 document.addEventListener('click',e=>{const n=e.target.closest('[data-kn]');if(!n)return;const id=n.dataset.kn;
@@ -1037,7 +1039,7 @@ function kDetail(id){
     return`<div class="kb ${st}"><h4>${ic(st==='done'?'check':'clock')}${esc(scrName(s))}<span class="st">${LAB[st]}</span></h4><ul>${t.items.filter(i=>i.s===s).map(i=>`<li>${i.q}× ${esc(i.n)}${i.o&&i.o.length?`<small>${i.o.map(esc).join(' · ')}</small>`:''}</li>`).join('')}</ul></div>`}).join('');
   const other=o?o.lines.filter(l=>{const p=D.products.find(x=>x.id===l.pid);return!p||!kScreensFor(p).length}):[];
   const full=done.length===t.scr.length;
-  openModal(`Commande n°${t.num}${t.cust?' · '+esc(t.cust):''}`,`<div class="kdet"><p class="mut" style="font-size:16px;font-weight:700">${full?'Toute la commande est prête.':done.length+' partie'+(done.length>1?'s':'')+' prête'+(done.length>1?'s':'')+' sur '+t.scr.length+'.'}</p>${blocks}
+  openModal(`Commande n°${t.num}${kCust(t)?' · '+esc(kCust(t)):''}`,`<div class="kdet"><p class="mut" style="font-size:16px;font-weight:700">${full?'Toute la commande est prête.':done.length+' partie'+(done.length>1?'s':'')+' prête'+(done.length>1?'s':'')+' sur '+t.scr.length+'.'}</p>${blocks}
     ${other.length?`<div class="kb"><h4>${ic('bag')}À servir au comptoir<span class="st" style="background:var(--surface3);color:var(--txt)">SANS CUISINE</span></h4><ul>${other.map(l=>`<li>${l.qty}× ${esc(l.name)}${l.options.length?`<small>${l.options.map(x=>esc(x.name)).join(' · ')}</small>`:''}</li>`).join('')}</ul></div>`:''}</div>`,
     [{label:'Fermer la notification',fn:()=>setNotes(kNotes().filter(x=>x!==id))},{label:'OK',cls:'pri'}]);
 }
