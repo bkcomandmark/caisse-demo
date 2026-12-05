@@ -454,9 +454,23 @@ html.sbar .modal{padding-top:max(24px,40px)}
 #qrImg svg{width:100%;height:100%}
 .qrbox code{font-size:13px;word-break:break-all;background:var(--surface2);padding:10px 12px;border-radius:12px;max-width:100%;-webkit-user-select:all;user-select:all}
 /* alerte « commande prête » */
-#kReadyBox{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:95;display:flex;flex-direction:column;gap:10px;align-items:center;pointer-events:none}
-.kready{pointer-events:auto;display:flex;align-items:center;gap:12px;background:var(--okTxt);color:#fff;font-size:20px;font-weight:700;padding:14px 22px;border-radius:999px;box-shadow:var(--shadow);animation:pop .25s ease-out}
-.kready .i{width:26px;height:26px;stroke-width:3}
+/* notifications « commande prête » : restent jusqu'à fermeture, sans bloquer la saisie */
+#kReadyBox{position:fixed;left:calc(152px + env(safe-area-inset-left));right:calc(420px + env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom));z-index:95;display:flex;flex-direction:column-reverse;gap:10px;align-items:center;pointer-events:none;max-height:70vh;overflow:hidden}
+.kready{pointer-events:auto;width:min(100%,560px);display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:22px;padding:10px 10px 10px 12px;box-shadow:0 18px 40px -12px rgba(0,0,0,.45),0 0 0 3px var(--kc) inset;animation:pop .25s ease-out;--kc:var(--okTxt);flex:none}
+.kready.part{--kc:#f59e0b}
+.kready .kic{width:48px;height:48px;border-radius:15px;background:var(--kc);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.kready .kic .i{width:26px;height:26px;stroke-width:3}
+.kready .ktx{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:2px}
+.kready .ktx b{font-size:19px;font-weight:800}
+.kready .ktx span{font-size:14px;color:var(--mut);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kready .kx{width:46px;height:46px;border-radius:14px;background:var(--surface2);display:flex;align-items:center;justify-content:center;flex:none}
+.kdet{display:flex;flex-direction:column;gap:12px}
+.kdet .kb{background:var(--surface2);border-radius:18px;padding:14px 16px}
+.kdet .kb h4{display:flex;align-items:center;gap:10px;font-size:18px;margin-bottom:8px}
+.kdet .kb h4 .st{margin-left:auto;font-size:13px;font-weight:900;letter-spacing:.4px;padding:5px 11px;border-radius:999px;color:#fff;background:var(--badTxt)}
+.kdet .kb.done h4 .st{background:var(--okTxt)}.kdet .kb.prep h4 .st{background:#f59e0b}
+.kdet .kb.done{box-shadow:inset 0 0 0 2px var(--okTxt)}
+.kdet li{list-style:none;font-size:17px;font-weight:700;padding:3px 0}.kdet li small{display:block;color:var(--mut);font-weight:600;font-size:14px}
 </style>
 </head>
 <body>
@@ -595,7 +609,7 @@ const P={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.
   print:'<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
   card:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>',
   cash:'<rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
-  bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/>',
   arrow:'<path d="M5 12h14M12 5l7 7-7 7"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
@@ -953,26 +967,56 @@ async function kFlush(){
   }catch(e){console.warn(e)}
   kBusy=false;
 }
-const screenInfo=sc=>({id:sc.id,name:sc.name,mode:sc.mode});
+const screenInfo=sc=>({id:sc.id,name:sc.name,mode:sc.mode,theme:sc.theme||'dark'});
 const kLink=(sc,v)=>new URL('kitchen.html',location.href).href+`?b=${D.settings.shopId}&e=${sc.id}&v=${v}`;
-// Alerte « commande prête » : toutes les parties d'une commande sont terminées en cuisine.
-let kUnwatch=null,kDay='',kMode='';
+// Alerte « commande prête » : dès qu'un écran cuisine termine sa partie, ou toute la commande.
+// La notification reste affichée jusqu'à ce qu'on la ferme ; un toucher ouvre le détail.
+let kUnwatch=null,kDay='',kMode='';const kT=new Map();
+const kNotes=()=>{try{return JSON.parse(localStorage.getItem('kNotes')||'[]')}catch(e){return[]}};
+const setNotes=l=>{localStorage.setItem('kNotes',JSON.stringify(l.slice(-30)));renderNotes()};
+const kDone=t=>(t.scr||[]).filter(s=>(t.st||{})[s]==='done'&&!(t.open||[]).includes(s));
+const scrName=id=>(D.screens||[]).find(x=>x.id===id)?.name||'Cuisine';
 async function kWatch(){
   if(!window.KSync||!D.settings)return;
   const api=await window.KSync.catch(()=>null);if(!api)return;kMode=api.mode;
   if(!kWatch.pushed){kWatch.pushed=true;(D.screens||[]).forEach(sc=>api.putScreen(D.settings.shopId,screenInfo(sc)).catch(()=>{}))} // écrans connus du service en ligne
   const day=dayKey(new Date());if(day===kDay&&kUnwatch)return;
-  kUnwatch?.();kDay=day;let first=true;
-  const seen=new Set(JSON.parse(localStorage.getItem('kReady')||'[]'));
+  kUnwatch?.();kDay=day;
+  let seen;try{seen=JSON.parse(localStorage.getItem('kSeen')||'{}')}catch(e){seen={}}
   kUnwatch=api.watchDay(D.settings.shopId,day,ts=>{
-    for(const t of ts){if(t.cancelled||!(t.scr||[]).length||(t.open||[]).length||seen.has(t.id))continue;
-      seen.add(t.id);if(!first||Date.now()-Date.parse(t.at)<3*36e5)readyBanner(t)}
-    first=false;localStorage.setItem('kReady',JSON.stringify([...seen].slice(-300)));
+    let notes=kNotes(),ring=false;
+    for(const t of ts){kT.set(t.id,t);
+      if(t.cancelled){notes=notes.filter(x=>x!==t.id);continue}
+      if(!(t.scr||[]).length)continue;
+      const done=kDone(t),prev=seen[t.id]||[];
+      if(done.some(s=>!prev.includes(s))&&Date.now()-Date.parse(t.at)<6*36e5){notes=notes.filter(x=>x!==t.id);notes.push(t.id);ring=true}
+      seen[t.id]=done}
+    const ids=Object.keys(seen);if(ids.length>400)ids.slice(0,ids.length-400).forEach(k=>delete seen[k]);
+    localStorage.setItem('kSeen',JSON.stringify(seen));setNotes(notes);if(ring)beep(2);
   });
 }
-function readyBanner(t){
-  const b=document.createElement('button');b.className='kready';b.innerHTML=`${ic('check')}<span>Commande <b>n°${t.num}</b> prête${t.cust?' · '+esc(t.cust):''}</span>`;
-  b.onclick=()=>b.remove();$('#kReadyBox').appendChild(b);setTimeout(()=>b.remove(),20000);beep(2);
+function renderNotes(){
+  const box=$('#kReadyBox');if(!box)return;
+  box.innerHTML=kNotes().filter(id=>kT.has(id)).reverse().map(id=>{const t=kT.get(id),done=kDone(t),full=done.length===t.scr.length;
+    const wait=t.scr.filter(s=>!done.includes(s));
+    return`<div class="kready ${full?'':'part'}" data-kn="${id}"><span class="kic">${ic(full?'check':'clock')}</span>
+      <button class="ktx" data-kopen><b>Commande n°${t.num} ${full?'prête':'en partie prête'}${t.cust?' · '+esc(t.cust):''}</b>
+      <span>${full?'Toute la commande est prête':'Prêt : '+done.map(s=>esc(scrName(s))).join(', ')+' · En cours : '+wait.map(s=>esc(scrName(s))).join(', ')} · voir le détail</span></button>
+      <button class="kx" data-kclose title="Fermer">${ic('x')}</button></div>`}).join('');
+}
+document.addEventListener('click',e=>{const n=e.target.closest('[data-kn]');if(!n)return;const id=n.dataset.kn;
+  if(e.target.closest('[data-kclose]'))setNotes(kNotes().filter(x=>x!==id));
+  else if(e.target.closest('[data-kopen]'))kDetail(id)});
+function kDetail(id){
+  const t=kT.get(id);if(!t)return;const done=kDone(t),o=D.orders.find(x=>x.id===id);
+  const LAB={done:'PRÊT',prep:'EN PRÉPARATION',new:'EN ATTENTE'};
+  const blocks=t.scr.map(s=>{const st=done.includes(s)?'done':(t.st||{})[s]==='prep'?'prep':'new';
+    return`<div class="kb ${st}"><h4>${ic(st==='done'?'check':'clock')}${esc(scrName(s))}<span class="st">${LAB[st]}</span></h4><ul>${t.items.filter(i=>i.s===s).map(i=>`<li>${i.q}× ${esc(i.n)}${i.o&&i.o.length?`<small>${i.o.map(esc).join(' · ')}</small>`:''}</li>`).join('')}</ul></div>`}).join('');
+  const other=o?o.lines.filter(l=>{const p=D.products.find(x=>x.id===l.pid);return!p||!kScreensFor(p).length}):[];
+  const full=done.length===t.scr.length;
+  openModal(`Commande n°${t.num}${t.cust?' · '+esc(t.cust):''}`,`<div class="kdet"><p class="mut" style="font-size:16px;font-weight:700">${full?'Toute la commande est prête.':done.length+' partie'+(done.length>1?'s':'')+' prête'+(done.length>1?'s':'')+' sur '+t.scr.length+'.'}</p>${blocks}
+    ${other.length?`<div class="kb"><h4>${ic('bag')}À servir au comptoir<span class="st" style="background:var(--surface3);color:var(--txt)">SANS CUISINE</span></h4><ul>${other.map(l=>`<li>${l.qty}× ${esc(l.name)}${l.options.length?`<small>${l.options.map(x=>esc(x.name)).join(' · ')}</small>`:''}</li>`).join('')}</ul></div>`:''}</div>`,
+    [{label:'Fermer la notification',fn:()=>setNotes(kNotes().filter(x=>x!==id))},{label:'OK',cls:'pri'}]);
 }
 let actx;
 function beep(n=1){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();
@@ -1336,6 +1380,9 @@ function editScreen(id){
    <div class="fsl">Type d’écran</div>
    <div class="ktypes" id="kTypes">${Object.entries({touch:['screen','L’équipier touche directement les commandes à l’écran. 1 lien.'],remote:['phone','Un écran non tactile affiche les commandes ; l’équipier les fait avancer depuis son téléphone. 2 liens.']}).map(([k,[i,d]])=>
      `<button class="ktype ${sc.mode===k?'on':''}" data-km="${k}">${ic(i)}<b>${KMODES[k]}</b><span>${d}</span></button>`).join('')}</div>
+   <div class="fsl">Apparence de l’écran</div>
+   <div class="ktypes" id="kTheme">${[['dark','moon','Sombre','Fond noir, conseillé en cuisine.'],['light','sun','Clair','Fond blanc, comme la caisse.']].map(([k,i,n,d])=>
+     `<button class="ktype ${(sc.theme||'dark')===k?'on':''}" data-kt="${k}">${ic(i)}<b>${n}</b><span>${d}</span></button>`).join('')}</div>
    <div class="fsl">Produits envoyés sur cet écran</div>
    <div id="kProds">${D.categories.map(c=>{const all=sc.cats.includes(c.id),ps=D.products.filter(p=>p.catId===c.id);return`<div class="kcat">
      <label class="chk kall"><input type="checkbox" class="kc" value="${c.id}" ${all?'checked':''}><span>${esc(c.emoji||'')} <b>${esc(c.name)}</b> <small class="mut">toute la catégorie</small></span></label>
@@ -1350,6 +1397,7 @@ function editScreen(id){
       if(!sc.cats.length&&!sc.prods.length){toast('Choisissez au moins un produit ou une catégorie',true);return false}
       const i=D.screens.findIndex(x=>x.id===sc.id);if(i>=0)D.screens[i]=sc;else D.screens.push(sc);save('screens');kSend({k:'screen',v:screenInfo(sc)});
       toast(id?'Écran enregistré':'Écran créé : ses liens sont prêts')}}]);
+  $('#kTheme').onclick=e=>{const b=e.target.closest('[data-kt]');if(!b)return;sc.theme=b.dataset.kt;document.querySelectorAll('#kTheme .ktype').forEach(x=>x.classList.toggle('on',x===b))};
   $('#kTypes').onclick=e=>{const b=e.target.closest('[data-km]');if(!b)return;sc.mode=b.dataset.km;document.querySelectorAll('#kTypes .ktype').forEach(x=>x.classList.toggle('on',x===b))};
   const sync=()=>document.querySelectorAll('#kProds .kcat').forEach(k=>{const all=k.querySelector('.kc').checked;k.querySelectorAll('.kp').forEach(x=>{if(all)x.checked=true;x.disabled=all})});
   $('#kProds').onchange=e=>{if(e.target.classList.contains('kc')&&!e.target.checked)e.target.closest('.kcat').querySelectorAll('.kp').forEach(x=>x.checked=false);sync()};

@@ -12,7 +12,8 @@
 <title>Écran cuisine</title>
 <style>
 :root{--r:22px;--font:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif}
-html[data-theme=dark]{--bg:#0e0d14;--surface:#191823;--surface2:#232130;--surface3:#2e2b3d;--line:#2a2837;--txt:#f2f0f8;--mut:#9592a8;--acc:#8b5cf6;--acc2:#a78bfa;--accSoft:#271e42;--price:#b9a2ff;--side:#191823;--sideTxt:#aaa6c0;--sideBtn:#232130;--okSoft:#0f2e1d;--okTxt:#4ade80;--warnSoft:#33260c;--warnTxt:#fbbf24;--badSoft:#341a1f;--badTxt:#f87171;--shadow:0 16px 40px -18px rgba(0,0,0,.8);--shadowS:0 6px 18px -10px rgba(0,0,0,.7);--scrim:rgba(0,0,0,.6);color-scheme:dark}
+html[data-theme=dark]{--bg:#0e0d14;--surface:#191823;--surface2:#232130;--surface3:#2e2b3d;--line:#2a2837;--txt:#f2f0f8;--mut:#9592a8;--acc:#8b5cf6;--acc2:#a78bfa;--accSoft:#271e42;--price:#b9a2ff;--side:#191823;--sideTxt:#aaa6c0;--sideBtn:#232130;--okSoft:#0f2e1d;--okTxt:#4ade80;--warnSoft:#33260c;--warnTxt:#fbbf24;--badSoft:#341a1f;--badTxt:#f87171;--shadow:0 16px 40px -18px rgba(0,0,0,.8);--shadowS:0 6px 18px -10px rgba(0,0,0,.7);--scrim:rgba(0,0,0,.6);color-scheme:dark;--colbg:#13121a;--newSoft:#3a1518;--prepSoft:#33260c}
+html[data-theme=light]{--bg:#f4f2fa;--surface:#fff;--surface2:#f2f0f8;--surface3:#e6e3f0;--line:#ece9f4;--txt:#1e1b2e;--mut:#7d7a94;--acc:#7c3aed;--acc2:#9d6dff;--accSoft:#f1eafe;--okSoft:#e6f8ed;--okTxt:#15a34a;--warnSoft:#fff3dc;--warnTxt:#c2700a;--badSoft:#fdeeee;--badTxt:#dc2626;--shadow:0 16px 40px -18px rgba(70,40,150,.28);--shadowS:0 6px 18px -10px rgba(70,40,150,.25);--scrim:rgba(30,20,60,.32);color-scheme:light;--colbg:#e9e6f2;--newSoft:#fde3e3;--prepSoft:#fff0d6}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg);color:var(--txt);font-family:var(--font);-webkit-user-select:none;user-select:none}
 body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -20,7 +21,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 button:disabled{opacity:.35;pointer-events:none}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 [hidden]{display:none!important}
-:root{--new:#ef4444;--newSoft:#3a1518;--prep:#f59e0b;--prepSoft:#33260c}
+:root{--new:#ef4444;--prep:#f59e0b}
 /* en-tête */
 .top{display:flex;align-items:center;gap:14px;padding:16px 22px;flex:none}
 .top .logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;display:flex;align-items:center;justify-content:center}
@@ -30,13 +31,22 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .cnt{display:flex;gap:8px;flex-wrap:wrap}
 .pill{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px;border-radius:999px;background:var(--surface);font-weight:800;font-size:17px;white-space:nowrap}
 .pill i{width:12px;height:12px;border-radius:50%;background:currentColor}
-.pill.n{color:#ff8a8a}.pill.p{color:var(--prep)}
+.pill.n{color:var(--new)}.pill.p{color:var(--prep)}.pill.d{color:var(--okTxt)}
+body:not(.remote) .cnt .pill.n,body:not(.remote) .cnt .pill.p,body:not(.remote) .cnt .pill.d{display:none}
 .pill.warn{background:var(--warnSoft);color:var(--warnTxt);font-size:14px}
 .pill.off{background:var(--badSoft);color:var(--badTxt);font-size:14px}
 #clock{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;min-width:84px;text-align:right}
 .rc{height:48px;padding:0 18px;border-radius:16px;background:var(--surface);font-weight:700;display:inline-flex;align-items:center;gap:8px}
 /* tickets */
-#list{flex:1;overflow-y:auto;padding:4px 22px 28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px;align-content:start}
+#board{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:4px 22px 22px}
+.col{display:flex;flex-direction:column;min-height:0;background:var(--colbg);border-radius:26px;overflow:hidden}
+.col h2{flex:none;display:flex;align-items:center;gap:10px;padding:14px 18px;font-size:20px;font-weight:900;letter-spacing:.3px;text-transform:uppercase}
+.col h2 i{width:14px;height:14px;border-radius:50%;flex:none}
+.col h2 .nb{margin-left:auto;min-width:40px;height:34px;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:19px;background:var(--surface)}
+.col[data-c=new] h2 i{background:var(--new)}.col[data-c=prep] h2 i{background:var(--prep)}.col[data-c=done] h2 i{background:var(--okTxt)}
+.col .cl{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;padding:2px 14px 16px}
+.col .none{color:var(--mut);font-weight:700;font-size:17px;text-align:center;padding:30px 10px}
+.tk{flex:none}
 .tk{background:var(--surface);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadowS);border:3px solid transparent;animation:pop .25s ease-out}
 .tk header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--surface2)}
 .tk .tn{font-size:30px;font-weight:900;letter-spacing:-.5px}
@@ -63,9 +73,11 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .tk.cancel header{background:var(--surface3)}.tk.cancel .tag{background:var(--badTxt);color:#fff}
 .tk.cancel ul{text-decoration:line-through;opacity:.6}
 .tk.cancel .act{background:var(--surface3)}
+.tk.done{border-color:transparent;opacity:.92}
+.tk.done header{background:var(--okSoft)}.tk.done .tag{background:var(--okTxt);color:#fff}
+.tk.done ul{opacity:.7}.tk.done li{font-size:19px}
+.tk.done .act{min-height:52px;font-size:18px;background:var(--surface3)}
 @keyframes pop{from{transform:scale(.96);opacity:0}}
-.empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--mut);font-size:22px;font-weight:700;padding:12vh 0}
-.empty .i{width:64px;height:64px;padding:14px;border-radius:22px;background:var(--surface);color:var(--okTxt)}
 .foot{flex:none;text-align:center;color:var(--mut);font-size:14px;font-weight:600;padding:0 0 12px}
 body.flash::after{content:'';position:fixed;inset:0;border:10px solid var(--new);pointer-events:none;animation:fl .9s ease-out 2 forwards}
 @keyframes fl{from{opacity:1}to{opacity:0}}
@@ -75,7 +87,10 @@ body.remote .top{padding:12px 14px;flex-wrap:wrap}body.remote .top h1{font-size:
 body.remote .top .logo{width:40px;height:40px}
 body.remote .cnt{order:5;width:100%}body.remote .pill{height:36px;padding:0 12px;font-size:15px}body.remote .rc{height:40px}
 body{overflow-x:hidden}
-body.remote #list{grid-template-columns:1fr;padding:4px 12px 24px;gap:12px}
+body.remote #board{grid-template-columns:1fr;padding:4px 10px 14px}
+body.remote .col{display:none}body.remote .col.on{display:flex}
+body.remote .col h2{display:none}body.remote .col .cl{padding-top:12px}
+body.remote .cnt .pill{cursor:pointer;opacity:.6}body.remote .cnt .pill.on{opacity:1;box-shadow:inset 0 0 0 2px currentColor}
 body.remote .tk .tn{font-size:26px}body.remote .tk li{font-size:19px}
 /* démarrage */
 #start{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:30px}
@@ -91,11 +106,14 @@ body.remote .tk .tn{font-size:26px}body.remote .tk li{font-size:19px}
 <div class="top">
   <div class="logo"></div>
   <div class="grow"><h1 id="name">Écran cuisine</h1><div class="sub" id="sub"></div></div>
-  <div class="cnt"><span class="pill n" id="cNew"><i></i>0 nouvelle</span><span class="pill p" id="cPrep"><i></i>0 en cours</span><span class="pill" id="net" hidden></span></div>
-  <button class="rc" id="recall" hidden disabled></button>
+  <div class="cnt"><button class="pill n on" data-tab="new" id="cNew"><i></i>0</button><button class="pill p" data-tab="prep" id="cPrep"><i></i>0</button><button class="pill d" data-tab="done" id="cDone"><i></i>0</button><span class="pill" id="net" hidden></span></div>
   <div id="clock"></div>
 </div>
-<div id="list"></div>
+<div id="board">
+  <section class="col on" data-c="new"><h2><i></i>Nouvelles<span class="nb">0</span></h2><div class="cl"></div></section>
+  <section class="col" data-c="prep"><h2><i></i>En préparation<span class="nb">0</span></h2><div class="cl"></div></section>
+  <section class="col" data-c="done"><h2><i></i>Terminées<span class="nb">0</span></h2><div class="cl"></div></section>
+</div>
 <div class="foot" id="foot" hidden>Les commandes se font avancer depuis le téléphone de l’équipier.</div>
 <script type="module">
 import './sync.js';
@@ -110,12 +128,12 @@ const ICON=view==='remote'?'phone':'screen';
 $('#start .big').innerHTML=ic(ICON);$('.top .logo').innerHTML=ic(ICON);
 $('#sub').textContent=view==='display'?'Écran d’affichage':view==='remote'?'Commande à distance':'Écran tactile';
 $('#foot').hidden=view!=='display';
-if(view!=='display'){$('#recall').hidden=false;$('#recall').innerHTML=ic('undo')+'Rappeler'}
 if(view==='remote')$('#sText').textContent='Touchez le bouton pour démarrer. Depuis ce téléphone, vous faites avancer les commandes affichées sur l’écran de la cuisine.';
 
-let api,tickets=[],known=null,lastDone=[],name='';
-const LABEL={new:'NOUVELLE',prep:'EN COURS',cancel:'ANNULÉE'};
-const ACT={new:ic('play')+'Commencer',prep:ic('check')+'Terminé',cancel:ic('x')+'Retirer'};
+let api,tickets=[],known=null,name='';const all=new Map(); // tous les tickets reçus (en cours + terminés du jour)
+const LABEL={new:'NOUVELLE',prep:'EN COURS',cancel:'ANNULÉE',done:'PRÊTE'};
+const ACT={new:ic('play')+'Commencer',prep:ic('check')+'Terminé',cancel:ic('x')+'Retirer',done:ic('undo')+'Remettre en cours'};
+const dayKey=d=>{d=new Date(d);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const stOf=t=>t.cancelled?'cancel':(t.st&&t.st[sid])||'new';
 
 // Son d'alerte (activé au démarrage, les navigateurs exigent un toucher)
@@ -139,26 +157,41 @@ function card(t){
    <ul>${items.map(i=>`<li><b>${i.q}×</b><span>${esc(i.n)}${i.f?`<small>↳ ${esc(i.f)}</small>`:''}${i.o&&i.o.length?`<small>${i.o.map(esc).join(' · ')}</small>`:''}</span></li>`).join('')}</ul>
    ${view!=='display'?`<button class="act" data-act="${st}">${ACT[st]}</button>`:''}</article>`;
 }
+const isOpen=t=>(t.open||[]).includes(sid);
 function render(){
-  $('#list').innerHTML=tickets.length?tickets.map(card).join(''):`<div class="empty">${ic('check')}Aucune commande en attente</div>`;
-  const n=tickets.filter(t=>stOf(t)==='new').length,p=tickets.filter(t=>stOf(t)==='prep').length;
-  $('#cNew').lastChild.textContent=n+(n>1?' nouvelles':' nouvelle');$('#cPrep').lastChild.textContent=p+' en cours';
-  $('#recall').disabled=!lastDone.length;timers();
+  const col={new:[],prep:[],done:[]};
+  for(const t of tickets){const st=stOf(t);
+    if(st==='cancel'){if(isOpen(t))col[(t.st&&t.st[sid])==='prep'?'prep':'new'].push(t)}
+    else if(st==='done'){if(!isOpen(t))col.done.push(t)}
+    else col[st].push(t)}
+  const dt=t=>(t.dt&&t.dt[sid])||t.at;
+  col.done=col.done.sort((a,b)=>dt(a)<dt(b)?1:-1).slice(0,12); // les plus récentes en haut
+  const EMPTY={new:'Aucune nouvelle commande',prep:'Rien en préparation',done:'Aucune commande terminée'};
+  for(const k in col){const c=document.querySelector(`.col[data-c=${k}]`);
+    c.querySelector('.cl').innerHTML=col[k].length?col[k].map(card).join(''):`<div class="none">${EMPTY[k]}</div>`;
+    c.querySelector('.nb').textContent=col[k].length}
+  $('#cNew').lastChild.textContent=col.new.length+(col.new.length>1?' nouvelles':' nouvelle');
+  $('#cPrep').lastChild.textContent=col.prep.length+' en cours';$('#cDone').lastChild.textContent=col.done.length+' prête'+(col.done.length>1?'s':'');
+  timers();
 }
+// Téléphone : une colonne à la fois, choisie avec les compteurs
+document.querySelector('.cnt').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b||view!=='remote')return;
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.col').forEach(c=>c.classList.toggle('on',c.dataset.c===b.dataset.tab))};
 function timers(){
   const now=Date.now(),d=new Date();$('#clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes());
-  document.querySelectorAll('[data-at]').forEach(e=>{const s=Math.max(0,Math.floor((now-Date.parse(e.dataset.at))/1000));
+  document.querySelectorAll('.tk:not(.done) [data-at]').forEach(e=>{const s=Math.max(0,Math.floor((now-Date.parse(e.dataset.at))/1000));
     e.textContent=pad(Math.floor(s/60))+':'+pad(s%60);e.classList.toggle('warn',s>=300&&s<600);e.classList.toggle('late',s>=600)});
 }
 setInterval(timers,1000);
 
-$('#list').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.closest('[data-id]').dataset.id,t=tickets.find(x=>x.id===id);if(!t)return;
+$('#board').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const id=b.closest('[data-id]').dataset.id,t=tickets.find(x=>x.id===id);if(!t)return;
   b.disabled=true;const st=b.dataset.act;
   if(st==='new')api.patch(shop,id,{set:{['st.'+sid]:'prep'}});
-  else if(st==='prep'){lastDone.push(id);lastDone=lastDone.slice(-10);$('#recall').disabled=false;api.patch(shop,id,{set:{['st.'+sid]:'done'},rm:{open:sid}})}
+  else if(st==='prep')api.patch(shop,id,{set:{['st.'+sid]:'done',['dt.'+sid]:new Date().toISOString()},rm:{open:sid}});
+  else if(st==='done')api.patch(shop,id,{set:{['st.'+sid]:'prep'},add:{open:sid}});
   else api.patch(shop,id,{rm:{open:sid}});
 };
-$('#recall').onclick=()=>{const id=lastDone.pop();if(id)api.patch(shop,id,{set:{['st.'+sid]:'prep'},add:{open:sid}});$('#recall').disabled=!lastDone.length};
 
 function net(){const e=$('#net');if(api?.mode==='local'){e.hidden=false;e.className='pill warn';e.textContent='Mode test (ce navigateur)'}
   else if(!navigator.onLine){e.hidden=false;e.className='pill off';e.textContent='Hors ligne'}else e.hidden=true}
@@ -168,15 +201,20 @@ addEventListener('online',net);addEventListener('offline',net);
   if(!shop||!sid){$('#sTitle').textContent='Lien incomplet';$('#sText').textContent='Ouvrez le lien de l’écran depuis Gestion › Cuisine sur la caisse.';$('#sGo').hidden=true;return}
   try{api=await window.KSync}catch(e){$('#sTitle').textContent='Connexion impossible';$('#sText').textContent='Vérifiez la connexion Internet puis rechargez la page.';$('#sGo').textContent='Recharger';$('#sGo').onclick=()=>location.reload();return}
   net();
-  api.watchScreenInfo(shop,sid,i=>{name=i?.name||'Écran cuisine';$('#name').textContent=name;$('#sTitle').textContent=name;document.title=name+' · Cuisine'});
-  api.watchScreen(shop,sid,ts=>{
+  api.watchScreenInfo(shop,sid,i=>{name=i?.name||'Écran cuisine';$('#name').textContent=name;$('#sTitle').textContent=name;document.title=name+' · Cuisine';
+    const th=i?.theme==='light'?'light':'dark';document.documentElement.dataset.theme=th;document.querySelector('meta[name=theme-color]').content=th==='light'?'#f4f2fa':'#0e0d14'});
+  // Commandes ouvertes (nouvelles / en cours) + commandes du jour (pour la colonne « Terminées »)
+  const update=ts=>{for(const t of ts)all.set(t.id,t);
     const lim=Date.now()-12*36e5;
-    tickets=ts.filter(t=>Date.parse(t.at)>lim&&(t.items||[]).some(i=>i.s===sid)).sort((a,b)=>a.at<b.at?-1:1);
+    tickets=[...all.values()].filter(t=>Date.parse(t.at)>lim&&(t.items||[]).some(i=>i.s===sid)).sort((a,b)=>a.at<b.at?-1:1);
     const fresh=known?tickets.filter(t=>!known.has(t.id)&&stOf(t)==='new'):[];
     known=new Set(tickets.map(t=>t.id));
     if(fresh.length){beep();document.body.classList.remove('flash');void document.body.offsetWidth;document.body.classList.add('flash')}
     render();
-  });
+  };
+  api.watchScreen(shop,sid,update);
+  let day='',stopDay=null;const watchDay=()=>{const d=dayKey(new Date());if(d===day)return;day=d;stopDay?.();stopDay=api.watchDay(shop,d,update)};
+  watchDay();setInterval(watchDay,60000);
   render();
 })();
 </script>
