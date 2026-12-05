@@ -988,6 +988,8 @@ async function kFlush(){
   kBusy=false;
 }
 const screenInfo=sc=>({id:sc.id,name:sc.name,mode:sc.mode,theme:sc.theme||'dark',cats:sc.cats||[],prods:sc.prods||[]});
+const sLink=()=>new URL('salle.html',location.href).href+`?b=${D.settings.shopId}`;
+const salleInfo=()=>({id:'salle',kind:'salle',name:D.settings.shopName,theme:D.settings.salleTheme||'dark'});
 const kLink=(sc,v)=>new URL('kitchen.html',location.href).href+`?b=${D.settings.shopId}&e=${sc.id}&v=${v}`;
 // Alerte « commande prête » : dès qu'un écran cuisine termine sa partie, ou toute la commande.
 // La notification reste affichée jusqu'à ce qu'on la ferme ; un toucher ouvre le détail.
@@ -999,10 +1001,10 @@ const scrName=id=>(D.screens||[]).find(x=>x.id===id)?.name||'Cuisine';
 async function kWatch(){
   if(!window.KSync||!D.settings)return;
   const api=await window.KSync.catch(()=>null);if(!api)return;kMode=api.mode;
-  if(!kWatch.pushed){kWatch.pushed=true;(D.screens||[]).forEach(sc=>api.putScreen(D.settings.shopId,screenInfo(sc)).catch(()=>{})); // écrans connus du service en ligne
+  if(!kWatch.pushed){kWatch.pushed=true;(D.screens||[]).forEach(sc=>api.putScreen(D.settings.shopId,screenInfo(sc)).catch(()=>{}));api.putScreen(D.settings.shopId,salleInfo()).catch(()=>{}); // écrans connus du service en ligne
     // Filet de sécurité : un écran présent en ligne mais absent de cet appareil est récupéré (mêmes liens).
     api.listScreens?.(D.settings.shopId).then(list=>{const del=kOut().filter(o=>o.k==='delscreen').map(o=>o.id);
-      const miss=(list||[]).filter(x=>x&&x.id&&x.name&&!del.includes(x.id)&&!D.screens.some(s=>s.id===x.id));if(!miss.length)return;
+      const miss=(list||[]).filter(x=>x&&x.id&&x.name&&x.kind!=='salle'&&x.id!=='salle'&&!del.includes(x.id)&&!D.screens.some(s=>s.id===x.id));if(!miss.length)return;
       miss.forEach(x=>D.screens.push({id:x.id,name:x.name,mode:x.mode||'touch',theme:x.theme||'dark',cats:x.cats||[],prods:x.prods||[],opts:[]}));save('screens');
       if(typeof renderAdmin==='function'&&!$('#admin')?.hidden)try{renderAdmin()}catch(e){}
       toast(miss.length>1?miss.length+' écrans cuisine récupérés':'Écran cuisine « '+miss[0].name+' » récupéré');
@@ -1387,12 +1389,18 @@ function admKitchen(el){
     <button class="btn2" data-kopen="${kLink(sc,v)}">${ic('ext')} Ouvrir</button><button class="btn2" data-kcopy="${kLink(sc,v)}">${ic('copy')} Copier</button><button class="btn2" data-kqr="${kLink(sc,v)}" data-kname="${esc(sc.name)} · ${label}">${ic('qr')} QR code</button></div>`;
   el.innerHTML=`<div class="abar"><button class="btn pri sm" id="kNew">＋ Nouvel écran</button><span class="mut">Chaque écran reçoit en temps réel uniquement les articles choisis.</span></div>
    ${kMode==='local'?`<div class="kwarn">${ic('screen')}<span><b>Mode test.</b> Les écrans fonctionnent pour l’instant uniquement dans ce navigateur (autre onglet). Ils fonctionneront sur tous vos appareils une fois la connexion Firebase activée.</span></div>`:''}
-   <div class="klist">${(D.screens||[]).map(sc=>`<div class="card kscr">
+   <div class="klist"><div class="card kscr ksalle">
+     <div class="ksh"><span class="th gi">${ic('users')}</span><span class="tx"><b>Écran salle (clients)</b><span>Toujours actif · affiche les numéros en préparation et, en grand, les commandes prêtes. Sans les prénoms.</span></span>
+       <div class="seg" id="sTheme">${[['dark','Sombre'],['light','Clair']].map(([k,l])=>`<button class="atab ${(D.settings.salleTheme||'dark')===k?'on':''}" data-st="${k}">${l}</button>`).join('')}</div></div>
+     ${`<div class="klink"><span class="kli">${ic('screen')}</span><span class="klt"><b>Écran de la salle</b><small>À ouvrir sur la télévision ou l’écran visible des clients</small></span>
+    <button class="btn2" data-kopen="${sLink()}">${ic('ext')} Ouvrir</button><button class="btn2" data-kcopy="${sLink()}">${ic('copy')} Copier</button><button class="btn2" data-kqr="${sLink()}" data-kname="Écran salle">${ic('qr')} QR code</button></div>`}
+   </div>${(D.screens||[]).map(sc=>`<div class="card kscr">
      <div class="ksh"><span class="th gi">${ic(sc.mode==='remote'?'phone':'screen')}</span><span class="tx"><b>${esc(sc.name)}</b><span>${KMODES[sc.mode]} · ${esc(kSummary(sc))}</span></span><button class="btn2" data-kedit="${sc.id}">Modifier</button></div>
      ${sc.mode==='remote'?linkRow(sc,'display','screen','Écran d’affichage','À ouvrir sur l’écran de la cuisine')+linkRow(sc,'remote','phone','Téléphone de l’équipier','Pour faire avancer les commandes'):linkRow(sc,'touch','screen','Écran tactile','À ouvrir sur l’écran ou la tablette de la cuisine')}
    </div>`).join('')||`<div class="card"><p class="mut">Aucun écran pour l’instant. Créez par exemple un écran « Friteuse » qui reçoit les frites et nuggets, et un écran « Tacos & Burgers ».</p></div>`}</div>`;
   $('#kNew').onclick=()=>editScreen();
-  el.onclick=e=>{const b=e.target.closest('[data-kedit],[data-kopen],[data-kcopy],[data-kqr]');if(!b)return;
+  el.onclick=e=>{const t=e.target.closest('[data-st]');if(t){D.settings.salleTheme=t.dataset.st;save('settings');kSend({k:'screen',v:salleInfo()});renderAdmin();toast('Écran salle : thème '+(t.dataset.st==='light'?'clair':'sombre'));return}
+    const b=e.target.closest('[data-kedit],[data-kopen],[data-kcopy],[data-kqr]');if(!b)return;
     if(b.dataset.kedit)editScreen(b.dataset.kedit);
     else if(b.dataset.kopen)window.open(b.dataset.kopen,'_blank');
     else if(b.dataset.kcopy)navigator.clipboard.writeText(b.dataset.kcopy).then(()=>toast('Lien copié'),()=>prompt('Copiez ce lien :',b.dataset.kcopy));
@@ -1481,7 +1489,7 @@ function admSettings(el){
     if(t.dataset.kbd){localStorage.setItem('kbd',t.dataset.kbd);if(t.dataset.kbd==='off'){kbHide();kbRestoreAll()}renderAdmin();return}
     if(t.id==='sColReset'){localStorage.removeItem('accent');localStorage.removeItem('sideStyle');applyColors();renderAdmin();return}
     if(t.id==='sSave'){const pin=$('#sPin').value.trim();if(pin&&!/^\d{3,8}$/.test(pin)){toast('Le code doit faire 3 à 8 chiffres',true);return}
-      Object.assign(s,{shopName:$('#sName').value.trim()||'Ma caisse',address:$('#sAddr').value,siret:$('#sSiret').value.trim(),pin,footer:$('#sFoot').value,autoPrint:$('#sAuto').checked});save('settings');renderAll();toast('Réglages enregistrés')}
+      Object.assign(s,{shopName:$('#sName').value.trim()||'Ma caisse',address:$('#sAddr').value,siret:$('#sSiret').value.trim(),pin,footer:$('#sFoot').value,autoPrint:$('#sAuto').checked});save('settings');kSend({k:'screen',v:salleInfo()});renderAll();toast('Réglages enregistrés')}
     if(t.id==='sExp')download(JSON.stringify({app:'caisse',version:1,date:new Date().toISOString(),data:D}),`sauvegarde-caisse-${dayKey(new Date())}.json`,'application/json');
     if(t.id==='sReset'){if(!confirm('Effacer TOUTES les données (produits, ventes, clôtures) ?'))return;if(!confirm('Vraiment ? Cette action est définitive.'))return;seed();save(...KEYS);cart=[];saveCart();renderAll();renderAdmin();toast('Données réinitialisées')}};
   el.onchange=async e=>{if(e.target.id!=='sImp')return;const f=e.target.files[0];if(!f)return;

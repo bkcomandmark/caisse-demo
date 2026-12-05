@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0e0d14">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon.svg">
+<title>Écran salle</title>
+<style>
+:root{--font:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI Variable","Segoe UI",system-ui,-apple-system,sans-serif}
+html[data-theme=dark]{--bg:#0e0d14;--surface:#191823;--surface2:#232130;--surface3:#2e2b3d;--txt:#f2f0f8;--mut:#9592a8;--acc:#8b5cf6;--acc2:#a78bfa;--accSoft:#271e42;--ok:#22c55e;--okTxt:#4ade80;--okSoft:#0f2e1d;--okLine:#1d5c37;--panel:#13121a;--scrim:rgba(8,7,14,.78);color-scheme:dark}
+html[data-theme=light]{--bg:#f4f2fa;--surface:#fff;--surface2:#f2f0f8;--surface3:#e6e3f0;--txt:#1e1b2e;--mut:#7d7a94;--acc:#7c3aed;--acc2:#9d6dff;--accSoft:#f1eafe;--ok:#16a34a;--okTxt:#15803d;--okSoft:#e3f7ea;--okLine:#b4e6c5;--panel:#e9e6f2;--scrim:rgba(244,242,250,.86);color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:var(--font);-webkit-user-select:none;user-select:none;overflow:hidden;cursor:default}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+/* tailles proportionnelles à l'écran (TV, tablette…) */
+:root{--u:min(1vw,1.78vh)}
+.top{display:flex;align-items:center;gap:calc(var(--u)*1.4);padding:calc(var(--u)*1.6) calc(var(--u)*2.2) calc(var(--u)*1);flex:none}
+.logo{width:calc(var(--u)*4.6);height:calc(var(--u)*4.6);border-radius:calc(var(--u)*1.4);background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*2.4);font-weight:900;flex:none}
+.top h1{font-size:calc(var(--u)*2.8);font-weight:900;letter-spacing:-.02em;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#clock{font-size:calc(var(--u)*2.8);font-weight:800;font-variant-numeric:tabular-nums;color:var(--mut)}
+#net{font-size:calc(var(--u)*1.3);font-weight:800;padding:.5em 1em;border-radius:999px;background:var(--surface);color:#f87171}
+#board{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);gap:calc(var(--u)*1.6);padding:calc(var(--u)*.6) calc(var(--u)*2.2) calc(var(--u)*1.2)}
+.pan{min-height:0;border-radius:calc(var(--u)*2.6);display:flex;flex-direction:column;overflow:hidden}
+.pan h2{flex:none;display:flex;align-items:center;gap:.5em;font-size:calc(var(--u)*2.5);font-weight:900;letter-spacing:-.01em;padding:.9em 1em .55em}
+.pan h2 small{display:block;font-size:.52em;font-weight:700;letter-spacing:0;opacity:.8;margin-top:.15em}
+.pan .list{flex:1;min-height:0;display:grid;align-content:start;padding:0 calc(var(--u)*1.8) calc(var(--u)*1.8);overflow:hidden}
+.none{color:var(--mut);font-weight:700;font-size:calc(var(--u)*1.7);text-align:center;padding:2em 1em;grid-column:1/-1;line-height:1.4}
+/* en préparation : sobre */
+#prep{background:var(--panel)}
+#prep h2{color:var(--txt)}#prep h2 .dot{width:.55em;height:.55em;border-radius:50%;background:var(--acc2);animation:breathe 1.6s ease-in-out infinite;flex:none}
+#prep .list{grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*10.5),1fr));gap:calc(var(--u)*1.1)}
+.pn{background:var(--surface);border-radius:calc(var(--u)*1.6);display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*4.6);font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.03em;height:calc(var(--u)*8);color:var(--txt);animation:pop .3s ease-out}
+/* prêtes : mises en avant */
+#ready{background:var(--okSoft);border:calc(var(--u)*.3) solid var(--okLine)}
+#ready h2{color:var(--okTxt)}#ready h2 .i{font-size:1.1em;stroke-width:3}
+#ready .list{grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:calc(var(--u)*1.5)}
+.rn{background:var(--surface);border-radius:calc(var(--u)*2.2);display:flex;align-items:center;justify-content:center;font-size:var(--rs,calc(var(--u)*11));font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.04em;line-height:1;color:var(--okTxt);padding:.18em .1em;border:calc(var(--u)*.3) solid transparent;animation:pop .35s ease-out}
+.rn.fresh{background:var(--ok);color:#fff;border-color:var(--ok);animation:pop .35s ease-out,glow 1.4s ease-in-out 4}
+.foot{flex:none;text-align:center;color:var(--mut);font-weight:700;font-size:calc(var(--u)*1.35);padding:0 1em calc(var(--u)*1.2)}
+/* annonce plein écran */
+#call{position:fixed;inset:0;z-index:5;background:var(--scrim);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;animation:fade .25s}
+#call .box{background:var(--ok);color:#fff;border-radius:calc(var(--u)*4);padding:calc(var(--u)*3) calc(var(--u)*7);text-align:center;box-shadow:0 30px 80px -20px rgba(22,163,74,.6);animation:zoom .45s cubic-bezier(.2,1.4,.4,1)}
+#call .lbl{font-size:calc(var(--u)*3);font-weight:800;opacity:.92}
+#call .num{font-size:calc(var(--u)*24);font-weight:900;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin:.04em 0}
+#call .msg{font-size:calc(var(--u)*3.2);font-weight:900}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@keyframes glow{50%{box-shadow:0 0 0 calc(var(--u)*1) rgba(34,197,94,.28)}}
+@keyframes breathe{50%{opacity:.35}}
+@keyframes fade{from{opacity:0}}
+@keyframes zoom{from{transform:scale(.6);opacity:0}}
+/* écran vertical : les prêtes en haut */
+@media (orientation:portrait){
+ :root{--u:min(1.5vw,1vh)}
+ #board{grid-template-columns:1fr;grid-template-rows:minmax(0,58fr) minmax(0,42fr)}
+ #ready{order:-1}
+}
+/* démarrage */
+#start{position:fixed;inset:0;z-index:10;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:30px}
+#start .big{width:96px;height:96px;border-radius:30px;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;display:flex;align-items:center;justify-content:center;font-size:48px}
+#start h2{font-size:34px;font-weight:800;letter-spacing:-.5px}
+#start p{color:var(--mut);font-size:18px;max-width:540px;line-height:1.45}
+#start button{min-height:72px;padding:0 40px;border-radius:22px;font-size:22px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--acc2),var(--acc));box-shadow:0 12px 24px -12px var(--acc)}
+</style>
+</head>
+<body>
+<div id="start"><div class="big"></div><h2 id="sTitle">Écran salle</h2><p id="sText">Touchez le bouton pour démarrer l’affichage des commandes pour les clients. Un carillon retentira à chaque commande prête.</p><button id="sGo">Démarrer</button></div>
+<div class="top"><div class="logo" id="logo"></div><h1 id="name">Vos commandes</h1><span id="net" hidden>Hors ligne</span><div id="clock"></div></div>
+<div id="board">
+  <section class="pan" id="prep"><h2><span class="dot"></span><span>En préparation<small>Merci de patienter</small></span></h2><div class="list"></div></section>
+  <section class="pan" id="ready"><h2 id="rTitle"></h2><div class="list"></div></section>
+</div>
+<div class="foot">Votre numéro de commande figure en haut de votre ticket.</div>
+<div id="call" hidden><div class="box"><div class="lbl">Commande</div><div class="num" id="cNum"></div><div class="msg">est prête !</div></div></div>
+<script type="module">
+import './sync.js?v=22';
+const I={screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',check:'<path d="M20 6 9 17l-5-5"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24">${I[n]}</svg>`,$=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dayKey=d=>{d=new Date(d);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const shop=new URLSearchParams(location.search).get('b');
+const SHOW_MIN=10; // une commande prête reste affichée 10 minutes
+$('#start .big').innerHTML=ic('screen');$('#rTitle').innerHTML=`${ic('check')}<span>C’est prêt !<small>À récupérer au comptoir</small></span>`;
+
+const all=new Map(),readyAt=new Map();let api,first=true,queue=[],calling=false;
+// Ticket prêt : chaque écran cuisine concerné l'a terminé.
+const isReady=t=>(t.scr||[]).length&&t.scr.every(s=>(t.st||{})[s]==='done'&&!(t.open||[]).includes(s));
+const doneTime=t=>{const v=Object.values(t.dt||{}).map(Date.parse).filter(Boolean);return v.length?Math.max(...v):Date.now()};
+
+let actx;
+function chime(){try{[[784,0],[1047,.28]].forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain(),t0=actx.currentTime+d;
+  o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.35,t0+.03);g.gain.exponentialRampToValueAtTime(.0001,t0+1.1);
+  o.connect(g).connect(actx.destination);o.start(t0);o.stop(t0+1.2)})}catch(e){}}
+let lock;async function wake(){try{lock=await navigator.wakeLock?.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
+$('#sGo').onclick=()=>{try{actx=new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
+  document.documentElement.requestFullscreen?.().catch(()=>{});wake();$('#start').hidden=true};
+
+// Annonce en grand, une commande après l'autre
+function nextCall(){if(calling||!queue.length)return;calling=true;const n=queue.shift();
+  $('#cNum').textContent=n;$('#call').hidden=false;chime();
+  setTimeout(()=>{$('#call').hidden=true;calling=false;setTimeout(nextCall,400)},5500)}
+
+function render(){
+  const now=Date.now(),lim=now-12*36e5,prep=[],ready=[];
+  for(const t of all.values()){if(t.cancelled||Date.parse(t.at)<lim)continue;
+    if(isReady(t)){if(!readyAt.has(t.id)){readyAt.set(t.id,doneTime(t));if(!first&&now-doneTime(t)<120000)queue.push(t.num)}
+      if(now-readyAt.get(t.id)<SHOW_MIN*6e4)ready.push(t)}
+    else{readyAt.delete(t.id);prep.push(t)}}
+  first=false;
+  prep.sort((a,b)=>a.at<b.at?-1:1);ready.sort((a,b)=>readyAt.get(b.id)-readyAt.get(a.id));
+  const r=ready.slice(0,9),n=r.length,cols=n<=1?1:n<=4?2:3,size=n<=1?22:n<=2?15:n<=4?11:n<=6?9:7.5;
+  const rl=$('#ready .list');rl.style.setProperty('--cols',cols);rl.style.setProperty('--rs',`calc(var(--u)*${size})`);
+  rl.innerHTML=n?r.map(t=>`<div class="rn ${now-readyAt.get(t.id)<60000?'fresh':''}">${esc(t.num)}</div>`).join(''):'<div class="none">Les commandes prêtes s’afficheront ici.</div>';
+  $('#prep .list').innerHTML=prep.length?prep.slice(0,24).map(t=>`<div class="pn">${esc(t.num)}</div>`).join(''):'<div class="none">Aucune commande en préparation</div>';
+  nextCall();
+}
+function tick(){const d=new Date();$('#clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes())}
+setInterval(tick,5000);tick();setInterval(render,20000); // fait disparaître les commandes prêtes depuis plus de 10 min
+function net(){$('#net').hidden=navigator.onLine}addEventListener('online',net);addEventListener('offline',net);net();
+
+(async()=>{
+  if(!shop){$('#sTitle').textContent='Lien incomplet';$('#sText').textContent='Ouvrez le lien de l’écran salle depuis Gestion › Cuisine sur la caisse.';$('#sGo').hidden=true;return}
+  try{api=await window.KSync}catch(e){$('#sTitle').textContent='Connexion impossible';$('#sText').textContent='Vérifiez la connexion Internet puis rechargez la page.';$('#sGo').textContent='Recharger';$('#sGo').onclick=()=>location.reload();return}
+  api.watchScreenInfo(shop,'salle',i=>{const nm=i?.name||'Vos commandes';$('#name').textContent=nm;$('#logo').textContent=(nm.trim()[0]||'C').toUpperCase();document.title=nm+' · Salle';
+    const th=i?.theme==='light'?'light':'dark';document.documentElement.dataset.theme=th;document.querySelector('meta[name=theme-color]').content=th==='light'?'#f4f2fa':'#0e0d14'});
+  let day='',stop=null;
+  const watch=()=>{const d=dayKey(new Date());if(d===day)return;day=d;stop?.();all.clear();readyAt.clear();first=true;
+    stop=api.watchDay(shop,d,ts=>{for(const t of ts)all.set(t.id,t);render()})};
+  watch();setInterval(watch,60000);render();
+})();
+</script>
+</body>
+</html>
