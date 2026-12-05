@@ -3,7 +3,15 @@
    - Sinon : mode test local (les onglets d'un même navigateur se parlent), pour essayer sans compte.
    Les données d'un commerce sont rangées sous shops/{identifiant secret du commerce}/… */
 
-const FIREBASE_CONFIG = null; // ← à remplacer par le bloc firebaseConfig de la console Firebase
+// Projet Firebase « appli-caisse » (ces valeurs sont publiques par nature ; la sécurité repose sur les règles Firestore)
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCc3ZAMi3dKSADrdVyFch9s_5sdBZuQbRc",
+  authDomain: "appli-caisse.firebaseapp.com",
+  projectId: "appli-caisse",
+  storageBucket: "appli-caisse.firebasestorage.app",
+  messagingSenderId: "1069632264070",
+  appId: "1:1069632264070:web:a6540dfede7aa792853e07"
+};
 const SDK = 'https://www.gstatic.com/firebasejs/13.4.0/';
 
 // Applique une modification { set:{'st.x':'prep'}, rm:{open:id}, add:{open:id} } à un objet (mode local)
