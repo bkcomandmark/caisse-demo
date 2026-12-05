@@ -351,7 +351,7 @@ input[type=checkbox]:checked::after{opacity:1}
 .sw{width:50px;height:50px;border-radius:50%;border:4px solid var(--surface);box-shadow:0 0 0 2px transparent}
 .asw.on{box-shadow:0 0 0 3px var(--txt)}
 .chhead{font-weight:800;color:var(--mut);font-size:13px;margin-bottom:4px}
-.chrow{display:grid;grid-template-columns:56px minmax(0,1fr) 120px 190px 56px;gap:8px;align-items:center}
+.chrow{display:grid;grid-template-columns:56px minmax(0,1fr) 104px 150px 150px 56px;gap:8px;align-items:center}
 .chph{position:relative;width:56px;height:56px;border-radius:14px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;overflow:visible;flex-direction:row;gap:0}
 .chph img{width:100%;height:100%;object-fit:cover;border-radius:14px}
 .chx{position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;background:var(--badTxt);color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
@@ -644,6 +644,8 @@ async function load(){
     D.settings.menuDrink=true;save('groups','settings')}
   if(!Array.isArray(D.screens)){D.screens=[];save('screens')}
   if(!D.settings.shopId){D.settings.shopId=uid()+uid()+uid();save('settings')} // identifiant secret, présent dans les liens des écrans
+  if(!D.settings.kpLinked){D.settings.kpLinked=true;const fr=D.products.find(p=>/^frites?$/i.test(p.name.trim())); // une fois : les choix « … frites … » préparent le produit Frites
+    if(fr)D.groups.forEach(g=>g.choices.forEach(c=>{if(!c.kp&&/frites/i.test(c.name))c.kp=fr.id}));save('groups','settings')}
   try{navigator.storage?.persist?.()}catch(e){}
 }
 function save(...ks){ks.forEach(k=>store.set(k,D[k]).catch(e=>toast('Erreur de sauvegarde : '+e.message,true)))}
@@ -921,11 +923,18 @@ $('#pValidate').onclick=()=>{
 
 /* ================= Écrans cuisine ================= */
 // Répartit les articles d'une commande entre les écrans (par catégorie, produit ou option choisie).
+function kProdOpts(sel){return '<option value="">—</option>'+D.products.map(p=>`<option value="${p.id}" ${sel===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}
+// Écrans qui préparent un produit (choisi seul ou par sa catégorie)
+const kScreensFor=p=>(D.screens||[]).filter(sc=>sc.prods.includes(p.id)||sc.cats.includes(p.catId));
 function routeOrder(o){
   const items=[];
   for(const l of o.lines){const p=D.products.find(x=>x.id===l.pid);
     for(const sc of D.screens||[]){
       if(sc.prods.includes(l.pid)||(p&&sc.cats.includes(p.catId)))items.push({s:sc.id,q:l.qty,n:l.name,o:(l.options||[]).map(x=>x.name)});
+    }
+    // Produits compris dans une formule (ex : les frites d'un menu) → écran de ce produit
+    for(const x of l.options||[]){const c=D.groups.flatMap(g=>g.choices).find(c=>c.id===x.id),kp=c&&c.kp&&D.products.find(q=>q.id===c.kp);
+      if(kp)for(const sc of kScreensFor(kp))items.push({s:sc.id,q:l.qty,n:kp.name,o:['Menu '+l.name]});
     }}
   if(!items.length)return null;
   const ids=[...new Set(items.map(i=>i.s))];
@@ -1111,18 +1120,18 @@ function editGroup(id){
   const g=id?structuredClone(D.groups.find(x=>x.id===id)):{id:uid(),name:'',min:0,max:1,choices:[{id:uid(),name:'',price:0}]};
   const phs=Object.fromEntries(g.choices.map(c=>[c.id,c.photo||''])),cols=Object.fromEntries(g.choices.map(c=>[c.id,c.color||'']));
   const thumb=id=>phs[id]?`<img src="${phs[id]}" alt=""><span class="chx" data-rmph title="Retirer la photo">✕</span>`:'📷';
-  const row=ch=>`<div class="chrow" data-id="${ch.id}"><label class="chph" title="Photo du choix">${thumb(ch.id)}<input type="file" accept="image/*" hidden></label><input class="chn" placeholder="Nom (ex : Ketchup)" value="${esc(ch.name)}"><input class="chp" inputmode="decimal" placeholder="+0,00 €" value="${ch.price?eur(ch.price):''}"><select class="chs" title="Après ce choix, proposer aussi…"><option value="">—</option>${D.groups.filter(x=>x.id!==g.id).map(x=>`<option value="${x.id}" ${ch.sub===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><button class="btn2 dan" data-del>✕</button></div>`;
+  const row=ch=>`<div class="chrow" data-id="${ch.id}"><label class="chph" title="Photo du choix">${thumb(ch.id)}<input type="file" accept="image/*" hidden></label><input class="chn" placeholder="Nom (ex : Ketchup)" value="${esc(ch.name)}"><input class="chp" inputmode="decimal" placeholder="+0,00 €" value="${ch.price?eur(ch.price):''}"><select class="chs" title="Après ce choix, proposer aussi…"><option value="">—</option>${D.groups.filter(x=>x.id!==g.id).map(x=>`<option value="${x.id}" ${ch.sub===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><select class="chk" title="Produit à préparer en cuisine avec ce choix">${kProdOpts(ch.kp)}</select><button class="btn2 dan" data-del>✕</button></div>`;
   openModal(id?'Modifier le groupe d’options':'Nouveau groupe d’options',`
     <label>Nom du groupe<input id="gName" value="${esc(g.name)}" placeholder="ex : Sauces"></label>
     <div class="frow"><label class="chk"><input type="checkbox" id="gReq" ${g.min?'checked':''}>Choix obligatoire</label>
       <label>Nombre de choix maximum<input id="gMax" type="number" min="1" max="20" value="${g.max}"></label></div>
-    <p class="mut" style="font-size:14px">« Puis proposer » : après ce choix, la caisse affiche aussi un autre groupe (ex : « Menu frites + boisson » → « Boisson du menu »).</p>
-    <div><div class="chrow chhead"><span></span><span>Choix</span><span>Supplément</span><span>Puis proposer</span><span></span></div>
+    <p class="mut" style="font-size:14px">« Puis proposer » : après ce choix, la caisse affiche aussi un autre groupe (ex : « Menu frites + boisson » → « Boisson du menu »).<br>« En cuisine » : produit à préparer quand ce choix est pris (ex : « Menu frites + boisson » → Frites). Il s’affiche sur l’écran cuisine de ce produit, avec le nom du plat.</p>
+    <div><div class="chrow chhead"><span></span><span>Choix</span><span>Supplément</span><span>Puis proposer</span><span>En cuisine</span><span></span></div>
       <div id="gRows" style="display:flex;flex-direction:column;gap:8px">${g.choices.map(row).join('')}</div>
       <button class="btn2" id="gAdd" style="margin-top:10px">＋ Ajouter un choix</button></div>`,
   [...(id?[{label:'🗑 Supprimer',cls:'dan',fn:()=>{if(!confirm('Supprimer ce groupe ? Il sera retiré de tous les produits.'))return false;D.groups=D.groups.filter(x=>x.id!==g.id);D.groups.forEach(x=>x.choices.forEach(c=>{if(c.sub===g.id)c.sub=''}));D.products.forEach(p=>p.groupIds=p.groupIds.filter(x=>x!==g.id));save('groups','products')}}]:[]),
    CANCEL,{label:'Enregistrer',cls:'pri',fn:()=>{g.name=$('#gName').value.trim();if(!g.name){toast('Indiquez un nom',true);return false}
-     g.choices=[...document.querySelectorAll('#gRows .chrow')].map(r=>({id:r.dataset.id,name:r.querySelector('.chn').value.trim(),price:toCents(r.querySelector('.chp').value),sub:r.querySelector('.chs').value||'',photo:phs[r.dataset.id]||'',color:cols[r.dataset.id]||''})).filter(c=>c.name);
+     g.choices=[...document.querySelectorAll('#gRows .chrow')].map(r=>({id:r.dataset.id,name:r.querySelector('.chn').value.trim(),price:toCents(r.querySelector('.chp').value),sub:r.querySelector('.chs').value||'',kp:r.querySelector('.chk').value||'',photo:phs[r.dataset.id]||'',color:cols[r.dataset.id]||''})).filter(c=>c.name);
      if(!g.choices.length){toast('Ajoutez au moins un choix',true);return false}
      g.max=Math.max(1,Math.min(g.choices.length,parseInt($('#gMax').value)||1));g.min=$('#gReq').checked?1:0;
      const i=D.groups.findIndex(x=>x.id===g.id);if(i>=0)D.groups[i]=g;else D.groups.push(g);save('groups');toast('Groupe enregistré')}}]);
