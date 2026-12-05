@@ -245,6 +245,7 @@ html[data-theme=dark] .cardpane b{color:var(--acc2)}
 .dgiven{font-size:18px;color:var(--mut);font-weight:600}
 .dbreak{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;align-items:center;background:var(--surface);padding:18px 26px;border-radius:28px;box-shadow:var(--shadowS)}
 .dbi{display:flex;align-items:center;gap:10px;font-size:36px;font-weight:800}
+.mguide{background:var(--surface2);border-radius:14px;padding:12px 16px;margin:10px 0 14px}.mguide summary{font-weight:800;cursor:pointer}.mguide ol{margin:10px 0 0 20px;display:flex;flex-direction:column;gap:8px;line-height:1.45}.mguide code{background:var(--surface3);padding:1px 6px;border-radius:6px;font-weight:700}
 .dfoot{display:flex;gap:14px;width:min(820px,100%);margin-top:16px}
 .dfoot .btn{min-height:88px;font-size:22px;white-space:nowrap}
 .dfoot .dcancel{flex:0 0 auto;padding:0 26px;color:var(--badTxt)}
@@ -608,7 +609,7 @@ html.sbar .modal{padding-top:max(24px,40px)}
 
 <div id="toast"></div>
 <div id="kReadyBox"></div>
-<script type="module" src="sync.js?v=36"></script>
+<script type="module" src="sync.js?v=37"></script>
 <div id="printArea"></div>
 
 <script>
@@ -978,6 +979,7 @@ $('#pValidate').onclick=()=>{
   D.orders.push(o);save('orders','settings');
   cart=[];saveCart();renderCart();hide('#payScreen');showDone(o);
   if(s.autoPrint)printOrder(o);
+  if(s.mail?.auto&&mailReady()&&c?.email)sendMail(c.email,o).then(()=>{o.emailedTo=c.email;o.emailedAt=new Date().toISOString();save('orders');toast('Ticket envoyé par e-mail à '+c.email)}).catch(e=>toast('E-mail non envoyé : '+e.message,true));
 };
 // Annule une vente : reste dans l'historique (marquée annulée), exclue du CA, points du client corrigés.
 
@@ -1177,16 +1179,40 @@ function receiptText(o){const S=D.settings,L=[],row=(a,b)=>L.push(a+(b!=null?' :
   if(o.customerId){hr();row('Client',o.customerName);if(o.pointsEarned||o.pointsUsed){row('Points gagnés'+(o.pointsUsed?' / utilisés':''),'+'+(o.pointsEarned||0)+(o.pointsUsed?' / -'+o.pointsUsed:''));row('Solde de points',o.pointsBalance??'')}}
   if(S.footer){hr();L.push(S.footer)}
   return L.join('\n')}
+// Envoi automatique via EmailJS (configuré dans Réglages › Tickets par e-mail)
+const mailReady=()=>{const m=D.settings.mail||{};return!!(m.service&&m.template&&m.key)};
+function receiptMailHTML(o){const S=D.settings,acc=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#7c3aed';
+  const r=(a,b,st='')=>`<tr><td style="padding:4px 0;${st}">${a}</td><td style="padding:4px 0;text-align:right;white-space:nowrap;${st}">${b}</td></tr>`,hr='<tr><td colspan="2" style="border-top:1px dashed #ccc;padding:0;height:8px"></td></tr>';
+  const lines=o.lines.map(l=>r(`<b>${l.qty} × ${esc(l.name)}</b>${(l.options||[]).map(x=>`<br><span style="color:${x.rm?'#dc2626':'#777'};font-size:13px;${x.rm?'font-weight:700':''}">${x.rm?esc(x.name.toUpperCase()):'+ '+esc(x.name)}${x.price?' ('+eur(x.price)+' €)':''}</span>`).join('')}`,eur(l.unit*l.qty)+' €')).join('');
+  return`<div style="background:#f4f2fa;padding:24px 12px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1e1b2e">
+  <div style="max-width:420px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden">
+  <div style="background:${acc};color:#fff;padding:20px 24px"><div style="font-size:22px;font-weight:800">${esc(S.shopName||'')}</div><div style="opacity:.85;font-size:14px">Merci de votre visite !</div></div>
+  <div style="padding:20px 24px"><div style="font-size:13px;color:#777">${dt(o.date)} · Ticket ${o.seq}</div><div style="font-size:20px;font-weight:800;margin:4px 0 12px">Commande n°${o.num}${o.cancelled?' — ANNULÉE':''}</div>
+  <table style="width:100%;border-collapse:collapse;font-size:15px">${lines}${hr}
+  ${o.discount||o.reward?r('Sous-total',eur(o.subtotal??o.total)+' €')+r('Fidélité : '+esc(o.reward?.label||'remise'),o.discount?'-'+eur(o.discount)+' €':'offert'):''}
+  ${r('<b>TOTAL TTC</b>','<b>'+fmt(o.total)+'</b>','font-size:19px')}
+  ${orderVat(o).map(v=>r(`dont TVA ${pct(v.rate)} (HT ${eur(v.ht)} €)`,eur(v.tva)+' €','color:#777;font-size:13px')).join('')}${hr}
+  ${o.method==='cash'?r('Espèces reçues',fmt(o.given))+r('Monnaie rendue',fmt(o.change)):r('Carte bancaire',fmt(o.total+(o.tip||0)))}
+  ${o.tip?r('Pourboire (hors total)',fmt(o.tip)):''}
+  ${o.customerId?hr+r('Client',esc(o.customerName))+(o.pointsEarned||o.pointsUsed?r('Points gagnés'+(o.pointsUsed?' / utilisés':''),'+'+(o.pointsEarned||0)+(o.pointsUsed?' / -'+o.pointsUsed:''))+r('Solde de points',o.pointsBalance??''):''):''}
+  </table></div>
+  <div style="padding:14px 24px 20px;color:#777;font-size:13px;text-align:center;border-top:1px solid #eee">${esc(S.footer||'')}<br>${esc(S.address||'').replace(/\n/g,' · ')}${S.siret?'<br>SIRET '+esc(S.siret):''}</div></div></div>`}
+async function sendMail(to,o,subject){const m=D.settings.mail||{};
+  const subj=subject||`Votre ticket ${D.settings.shopName||''} · commande n°${o.num} du ${new Date(o.date).toLocaleDateString('fr-FR')}`;
+  const res=await fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({service_id:m.service,template_id:m.template,user_id:m.key,template_params:{to_email:to,subject:subj,shop_name:D.settings.shopName||'',reply_to:m.reply||'',receipt_html:receiptMailHTML(o),receipt_text:receiptText(o)}})});
+  if(!res.ok)throw new Error((await res.text().catch(()=>''))||('erreur '+res.status));}
 // Ouvre l'application Mail avec le ticket prêt à envoyer (adresse du client pré-remplie si elle est connue).
 function emailReceipt(o){
-  const c=o.customerId&&D.customers.find(x=>x.id===o.customerId),pre=o.emailedTo||c?.email||'';
+  const c=o.customerId&&D.customers.find(x=>x.id===o.customerId),pre=o.emailedTo||c?.email||'',auto=mailReady();
   openModal('Envoyer le ticket par e-mail',`<div class="frow"><label>Adresse e-mail du client<input id="mailTo" type="email" inputmode="email" autocomplete="off" placeholder="client@exemple.fr" value="${esc(pre)}"></label></div>
     ${c&&!c.email?`<label class="chk" style="display:flex;gap:10px;align-items:center;font-weight:700;margin-top:10px"><input type="checkbox" id="mailSave" checked> Enregistrer cette adresse sur la fiche de ${esc(custName(c))}</label>`:''}
-    <p class="mut" style="margin-top:12px;font-size:15px">L’application Mail s’ouvre avec le ticket déjà rédigé : il ne reste qu’à toucher « Envoyer ».</p>`,
-    [CANCEL,{label:ic('mail')+' Préparer l’e-mail',cls:'pri',fn:()=>{const to=$('#mailTo').value.trim();
+    <p class="mut" style="margin-top:12px;font-size:15px">${auto?'Le ticket est envoyé directement au client.':'L’application Mail s’ouvre avec le ticket déjà rédigé : il ne reste qu’à toucher « Envoyer ».'}</p>`,
+    [CANCEL,{label:ic('mail')+(auto?' Envoyer le ticket':' Préparer l’e-mail'),cls:'pri',fn:()=>{const to=$('#mailTo').value.trim();
       if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)){toast('Adresse e-mail invalide',true);return false}
       if(c&&!c.email&&$('#mailSave')?.checked){c.email=to;save('customers')}
       o.emailedTo=to;save('orders');
+      if(auto){toast('Envoi du ticket…');sendMail(to,o).then(()=>{o.emailedAt=new Date().toISOString();save('orders');toast('Ticket envoyé à '+to)}).catch(e=>toast('Échec de l’envoi : '+e.message,true));return}
       const subj=`Votre ticket ${D.settings.shopName||''} · commande n°${o.num} du ${new Date(o.date).toLocaleDateString('fr-FR')}`;
       location.href=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent('Bonjour,\n\nVoici votre ticket de caisse. Merci de votre visite !\n\n'+receiptText(o))}`}}]);
   setTimeout(()=>{if(!pre)$('#mailTo')?.focus()},60);
@@ -1585,6 +1611,20 @@ function admSettings(el){
     <label>Message en bas du ticket<input id="sFoot" value="${esc(s.footer)}"></label>
     <label class="chk"><input type="checkbox" id="sAuto" ${s.autoPrint?'checked':''}>Imprimer le ticket automatiquement à chaque vente</label>
     <button class="btn pri" id="sSave">Enregistrer les réglages</button></div>
+   <h2 class="sec">✉️ Tickets par e-mail</h2>
+   <div class="card" style="max-width:820px">${(()=>{const m=s.mail||{},on=mailReady();return`
+    <p style="font-size:17px;font-weight:700;margin-bottom:6px">${on?'<span style="color:var(--okTxt)">● Envoi automatique activé</span> : les tickets partent directement, sans ouvrir Mail.':'<span style="color:var(--mut)">● Envoi automatique non configuré</span> : le bouton E-mail ouvre l’app Mail de l’iPad.'}</p>
+    <details class="mguide" ${on?'':'open'}><summary>Comment activer l’envoi automatique (gratuit, 10 minutes)</summary><ol>
+     <li>Créez un compte gratuit sur <b>emailjs.com</b> (200 e-mails par mois offerts).</li>
+     <li><b>Email Services</b> › <b>Add New Service</b> › choisissez <b>Gmail</b> (ou votre messagerie) et connectez l’adresse e-mail du commerce. Notez le <b>Service ID</b>.</li>
+     <li><b>Email Templates</b> › <b>Create New Template</b>, puis remplissez :<br>• Subject : <code>{{subject}}</code><br>• To Email : <code>{{to_email}}</code><br>• From Name : <code>{{shop_name}}</code><br>• Reply To : <code>{{reply_to}}</code><br>• Content : passez en mode code (<b>Edit Content › Code</b>) et collez uniquement <code>{{{receipt_html}}}</code> (avec 3 accolades).<br>Enregistrez et notez le <b>Template ID</b>.</li>
+     <li><b>Account</b> › <b>General</b> : copiez la <b>Public Key</b>.</li>
+     <li>Collez les trois codes ci-dessous, enregistrez, puis faites un envoi de test.</li></ol></details>
+    <div class="frow"><label>Service ID<input id="mSvc" value="${esc(m.service||'')}" placeholder="service_xxxxxxx" autocapitalize="off"></label><label>Template ID<input id="mTpl" value="${esc(m.template||'')}" placeholder="template_xxxxxxx" autocapitalize="off"></label></div>
+    <div class="frow"><label>Public Key<input id="mKey" value="${esc(m.key||'')}" placeholder="xxxxxxxxxxxxxxxxx" autocapitalize="off"></label><label>Adresse de réponse (facultatif)<input id="mReply" type="email" value="${esc(m.reply||'')}" placeholder="contact@moncommerce.fr"></label></div>
+    <label class="chk"><input type="checkbox" id="mAuto" ${m.auto?'checked':''}>Envoyer automatiquement le ticket à chaque vente quand le client associé a une adresse e-mail</label>
+    <div class="frow"><button class="btn pri" id="mSave">Enregistrer</button><button class="btn" id="mTest" ${on?'':'disabled'}>Envoyer un e-mail de test</button></div>
+    <p class="mut" style="font-size:14px">Les adresses des clients et le contenu des tickets transitent par EmailJS pour l’envoi.</p>`})()}</div>
    <h2 class="sec">💾 Sauvegarde des données</h2>
    <div class="card" style="max-width:820px"><p class="mut">Les données sont stockées dans cette tablette. Faites une sauvegarde régulière (et avant de changer de tablette).</p>
     <div class="frow"><button class="btn" id="sExp">⬇ Exporter une sauvegarde</button><label class="btn" style="flex-direction:row;align-items:center;justify-content:center;color:var(--txt);font-size:21px">⬆ Restaurer une sauvegarde<input type="file" id="sImp" accept=".json,application/json" hidden></label></div></div>
@@ -1600,6 +1640,10 @@ function admSettings(el){
     if(t.id==='sLogoDel'){if(!confirm('Retirer le logo ?'))return;delete s.logo;save('settings');renderAll();renderAdmin();toast('Logo retiré');return}
     if(t.dataset.kbd){localStorage.setItem('kbd',t.dataset.kbd);if(t.dataset.kbd==='off'){kbHide();kbRestoreAll()}renderAdmin();return}
     if(t.id==='sColReset'){localStorage.removeItem('accent');localStorage.removeItem('sideStyle');applyColors();renderAdmin();return}
+    if(t.id==='mSave'){s.mail={service:$('#mSvc').value.trim(),template:$('#mTpl').value.trim(),key:$('#mKey').value.trim(),reply:$('#mReply').value.trim(),auto:$('#mAuto').checked};save('settings');toast(mailReady()?'Envoi automatique des e-mails activé':'Réglages e-mail enregistrés');renderAdmin();return}
+    if(t.id==='mTest'){const to=prompt('Adresse qui recevra l’e-mail de test :',s.mail?.reply||'');if(!to)return;t.disabled=true;
+      const demo={seq:0,num:0,date:new Date().toISOString(),lines:[{name:'Produit de test',qty:1,unit:500,vat:10,options:[]}],subtotal:500,discount:0,total:500,method:'card',given:500,change:0};
+      sendMail(to,demo,'Test — '+(s.shopName||'Ma caisse')).then(()=>toast('E-mail de test envoyé à '+to)).catch(e=>toast('Échec : '+e.message,true)).finally(()=>{t.disabled=false});return}
     if(t.id==='sSave'){const pin=$('#sPin').value.trim();if(pin&&!/^\d{3,8}$/.test(pin)){toast('Le code doit faire 3 à 8 chiffres',true);return}
       Object.assign(s,{shopName:$('#sName').value.trim()||'Ma caisse',address:$('#sAddr').value,siret:$('#sSiret').value.trim(),pin,footer:$('#sFoot').value,autoPrint:$('#sAuto').checked});save('settings');kSend({k:'screen',v:salleInfo()});renderAll();toast('Réglages enregistrés')}
     if(t.id==='sExp')download(JSON.stringify({app:'caisse',version:1,date:new Date().toISOString(),data:D}),`sauvegarde-caisse-${dayKey(new Date())}.json`,'application/json');
@@ -1660,7 +1704,7 @@ function kbRender(){const kind=KB.inp?kbKind(KB.inp):'abc';let h;
     // grille : 1 2 3 ⌫ / 4 5 6 OK / 7 8 9 (OK sur 2 lignes) / , ou + · 0 · ⌄
   }
   KB.el.innerHTML=h}
-function kbShow(e){const first=KB.inp!==e;KB.inp=e;if(first){KB.mode='abc';KB.shift=kbKind(e)==='abc'&&!e.value&&!/email|search|url|password/.test(e.type)&&!/cuQ|cmQ/.test(e.id)}
+function kbShow(e){const first=KB.inp!==e;KB.inp=e;if(first){KB.mode='abc';KB.shift=kbKind(e)==='abc'&&!e.value&&!/email|search|url|password/.test(e.type)&&!/cuQ|cmQ|mSvc|mTpl|mKey/.test(e.id)}
   kbRender();KB.el.classList.add('on');document.body.classList.add('kb');
   requestAnimationFrame(()=>{document.documentElement.style.setProperty('--kbh',KB.el.offsetHeight+'px');setTimeout(()=>e.scrollIntoView({block:'center',behavior:'smooth'}),120)})}
 function kbHide(){KB.inp=null;KB.el.classList.remove('on');document.body.classList.remove('kb')}
