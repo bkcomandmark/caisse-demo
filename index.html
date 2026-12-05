@@ -926,7 +926,6 @@ function routeOrder(o){
   for(const l of o.lines){const p=D.products.find(x=>x.id===l.pid);
     for(const sc of D.screens||[]){
       if(sc.prods.includes(l.pid)||(p&&sc.cats.includes(p.catId)))items.push({s:sc.id,q:l.qty,n:l.name,o:(l.options||[]).map(x=>x.name)});
-      for(const op of l.options||[])if(sc.opts.includes(op.id))items.push({s:sc.id,q:l.qty,n:op.name,o:[],f:l.name});
     }}
   if(!items.length)return null;
   const ids=[...new Set(items.map(i=>i.s))];
@@ -1294,8 +1293,7 @@ function setColor(k,v){localStorage.setItem(k,v);applyColors();renderAdmin()}
 const KMODES={touch:'Écran tactile ou tablette',remote:'Écran d’affichage + téléphone'};
 function kSummary(sc){
   const n=[...sc.cats.map(id=>{const c=D.categories.find(x=>x.id===id);return c&&(c.name+' (tout)')}),
-    ...sc.prods.map(id=>D.products.find(x=>x.id===id)?.name),
-    ...sc.opts.map(id=>D.groups.flatMap(g=>g.choices).find(x=>x.id===id)?.name)].filter(Boolean);
+    ...sc.prods.map(id=>D.products.find(x=>x.id===id)?.name)].filter(Boolean);
   return n.length?n.join(', '):'Aucun produit choisi';
 }
 function admKitchen(el){
@@ -1332,17 +1330,15 @@ function editScreen(id){
    <div class="fsl">Produits envoyés sur cet écran</div>
    <div id="kProds">${D.categories.map(c=>{const all=sc.cats.includes(c.id),ps=D.products.filter(p=>p.catId===c.id);return`<div class="kcat">
      <label class="chk kall"><input type="checkbox" class="kc" value="${c.id}" ${all?'checked':''}><span>${esc(c.emoji||'')} <b>${esc(c.name)}</b> <small class="mut">toute la catégorie</small></span></label>
-     ${ps.length?`<div class="fset">${ps.map(p=>chk('kp',p.id,all||sc.prods.includes(p.id),esc(p.name))).join('')}</div>`:''}</div>`}).join('')}</div>
-   <div class="fsl">Options envoyées sur cet écran <small>(ex : « Menu frites + boisson » pour que la friteuse reçoive les frites des menus)</small></div>
-   <div>${D.groups.map(g=>`<div class="kcat"><div class="kgn">${esc(g.name)}</div><div class="fset">${g.choices.map(ch=>chk('ko',ch.id,sc.opts.includes(ch.id),esc(ch.name))).join('')}</div></div>`).join('')}</div>`,
+     ${ps.length?`<div class="fset">${ps.map(p=>chk('kp',p.id,all||sc.prods.includes(p.id),esc(p.name))).join('')}</div>`:''}</div>`}).join('')}</div>`,
    [...(id?[{label:'🗑 Supprimer',cls:'dan',fn:()=>{if(!confirm('Supprimer l’écran « '+sc.name+' » ? Ses liens ne fonctionneront plus.'))return false;
       D.screens=D.screens.filter(x=>x.id!==sc.id);save('screens');kSend({k:'delscreen',id:sc.id});toast('Écran supprimé')}}]:[]),CANCEL,
     {label:'Enregistrer',cls:'pri',fn:()=>{
       sc.name=$('#kName').value.trim();if(!sc.name){toast('Donnez un nom à l’écran',true);return false}
       sc.cats=[...document.querySelectorAll('#eBody .kc:checked')].map(x=>x.value);
       sc.prods=[...document.querySelectorAll('#eBody .kp:checked')].map(x=>x.value).filter(pid=>!sc.cats.includes(D.products.find(p=>p.id===pid)?.catId));
-      sc.opts=[...document.querySelectorAll('#eBody .ko:checked')].map(x=>x.value);
-      if(!sc.cats.length&&!sc.prods.length&&!sc.opts.length){toast('Choisissez au moins un produit ou une option',true);return false}
+      sc.opts=[];
+      if(!sc.cats.length&&!sc.prods.length){toast('Choisissez au moins un produit ou une catégorie',true);return false}
       const i=D.screens.findIndex(x=>x.id===sc.id);if(i>=0)D.screens[i]=sc;else D.screens.push(sc);save('screens');kSend({k:'screen',v:screenInfo(sc)});
       toast(id?'Écran enregistré':'Écran créé : ses liens sont prêts')}}]);
   $('#kTypes').onclick=e=>{const b=e.target.closest('[data-km]');if(!b)return;sc.mode=b.dataset.km;document.querySelectorAll('#kTypes .ktype').forEach(x=>x.classList.toggle('on',x===b))};

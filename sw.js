@@ -1,5 +1,5 @@
 // Cache hors-ligne : la caisse continue de fonctionner sans Internet.
-const C='caisse-v13';
+const C='caisse-v14';
 const FILES=['./','./index.html','./kitchen.html','./sync.js','./manifest.webmanifest','./icon.svg','./icon-512.png',...['kebab','americain','panini','cheeseburger','double-cheese','chicken-burger','tacos-m','tacos-l','frites','nuggets','coca','eau','ice-tea','tiramisu','donut'].map(n=>'./photos/'+n+'.jpg'),
   ...['seul','menu','poulet','steak-hache','kebab','cordon-bleu','fromage','oeuf','bacon','double-viande','33cl','50cl'].map(n=>'./photos/options/'+n+'.jpg')];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).catch(()=>{}));self.skipWaiting()});
