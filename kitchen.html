@@ -51,8 +51,8 @@ body:not(.remote) .cnt .pill.n,body:not(.remote) .cnt .pill.p,body:not(.remote) 
 .tk{background:var(--surface);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadowS);border:3px solid transparent;animation:pop .25s ease-out}
 .tk header{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--surface2)}
 .tk .tn{font-size:30px;font-weight:900;letter-spacing:-.5px}
-.tk .tag{white-space:nowrap;font-size:13px;font-weight:900;letter-spacing:.6px;padding:5px 10px;border-radius:999px;background:var(--surface3)}
-.tk .tm{margin-left:auto;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:10px}
+.tk .tag{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:900;letter-spacing:.6px;padding:5px 10px;border-radius:999px;background:var(--surface3)}
+.tk .tm{flex:none;margin-left:auto;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:10px}
 .tk .tm.warn{background:var(--warnSoft);color:var(--warnTxt)}.tk .tm.late{background:var(--badTxt);color:#fff}
 .tk .tc{padding:10px 16px 0;color:var(--mut);font-weight:700;font-size:15px}
 .tk ul{list-style:none;padding:10px 16px 14px;display:flex;flex-direction:column;gap:10px;flex:1}
@@ -60,13 +60,11 @@ body:not(.remote) .cnt .pill.n,body:not(.remote) .cnt .pill.p,body:not(.remote) 
 .tk li b{min-width:38px;color:var(--acc2);font-weight:900}
 .tk li small{display:block;font-size:16px;font-weight:600;color:var(--mut);margin-top:3px}
 .tk li .nm{flex:1;min-width:0}
-.tk .ist{flex:none;align-self:flex-start;display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 14px;border-radius:999px;font-size:15px;font-weight:800;white-space:nowrap;background:var(--surface3);color:var(--txt);border:2px solid transparent}
-.tk .ist .i{width:18px;height:18px;stroke-width:3}
-.tk .ist.s-prep{background:var(--prepSoft);color:var(--prep);border-color:var(--prep)}
-.tk .ist.s-done{background:var(--okTxt);color:#06210f}
-.tk li.is-done .nm{text-decoration:line-through;text-decoration-thickness:2px;opacity:.55}
-.tk li.is-done b{opacity:.55}
-.tk button.ist:active{transform:scale(.95)}
+.tk .ibt{flex:none;align-self:flex-start;display:flex;gap:6px}
+.tk .ib{display:inline-flex;align-items:center;gap:5px;min-height:42px;min-width:42px;justify-content:center;padding:0 12px;border-radius:12px;font-size:15px;font-weight:800;white-space:nowrap;background:var(--surface3);color:var(--txt)}
+.tk .ib .i{width:18px;height:18px;stroke-width:2.6}
+.tk .ib.go{background:var(--new);color:#fff}.tk .ib.ok{background:var(--okTxt);color:#06210f}.tk .ib.back{padding:0}
+.tk .ib:active{transform:scale(.94)}
 .tk li small.sans{color:var(--new);font-weight:900;font-size:17px;letter-spacing:.02em}
 .tk .act{margin:0 12px 12px;min-height:66px;border-radius:18px;font-size:21px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}
 .tk .act:active{transform:scale(.97)}
@@ -109,7 +107,7 @@ body.remote .tk .tn{font-size:21px}body.remote .tk .tag{font-size:10px;padding:3
 body.remote .tk .tc{padding:6px 10px 0;font-size:13px}
 body.remote .tk ul{padding:6px 10px 8px;gap:4px}
 body.remote .tk li{font-size:15px;gap:6px}body.remote .tk li b{min-width:26px}
-body.remote .tk li small{font-size:12.5px;margin-top:1px}body.remote .tk .ist{min-height:32px;padding:0 10px;font-size:13px}body.remote .tk .ist .i{width:15px;height:15px}body.remote .tk li small.sans{font-size:13px}
+body.remote .tk li small{font-size:12.5px;margin-top:1px}body.remote .tk .ib{min-height:34px;min-width:34px;padding:0 9px;font-size:13px}body.remote .tk .ib.back{padding:0}body.remote .tk .ib .i{width:15px;height:15px}body.remote .tk li small.sans{font-size:13px}
 body.remote .tk .act{min-height:44px;margin:0 8px 8px;border-radius:12px;font-size:16px;gap:6px}
 body.remote .tk .act .i{width:20px;height:20px}
 body.remote .tk.done li{font-size:14px}body.remote .tk.done .act{min-height:38px;font-size:14px}
@@ -141,8 +139,8 @@ body.remote .pill{height:32px;font-size:14px}
 </div>
 <div class="foot" id="foot" hidden>Les commandes se font avancer depuis le téléphone de l’équipier.</div>
 <script type="module">
-import './sync.js?v=30';
-import {keepAwake} from './awake.js?v=30';
+import './sync.js?v=31';
+import {keepAwake} from './awake.js?v=31';
 const I={screen:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
   check:'<path d="M20 6 9 17l-5-5"/>',play:'<path d="M6 4l14 8-14 8z"/>',undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24">${I[n]}</svg>`,$=s=>document.querySelector(s);
@@ -175,27 +173,34 @@ $('#sGo').onclick=()=>{
   keepAwake(awake);$('#start').hidden=true;
 };
 
-// Statut de chaque produit d'une commande (pour terminer une partie avant le reste)
-const IST={new:'À faire',prep:'En prépa',done:'Prêt'},istOf=(t,i)=>(t.is&&t.is['i'+i])||'new';
-function card(t){
-  const st=stOf(t),items=(t.items||[]).map((x,i)=>({...x,i})).filter(x=>x.s===sid),tap=view!=='display'&&st!=='cancel';
-  return `<article class="tk ${st}" data-id="${t.id}"><header><span class="tn">n°${esc(t.num)}</span><span class="tag">${LABEL[st]}</span><span class="tm" data-at="${esc(t.at)}"></span></header>
+// Chaque produit d'une commande a son statut (À faire / En préparation / Prêt) et s'affiche dans la colonne correspondante :
+// une même commande peut donc apparaître dans plusieurs colonnes, avec seulement les produits concernés.
+const mine=t=>(t.items||[]).map((x,i)=>x.s===sid?i:-1).filter(i=>i>=0);
+const istOf=(t,i)=>{const v=t.is&&t.is['i'+i];if(v)return v;const s=(t.st&&t.st[sid])||'new';return s==='done'?'done':s==='prep'?'prep':'new'};
+const BTN={new:[['prep',ic('play')+'Commencer','go']],prep:[['new',ic('undo'),'back','Remettre en nouvelle'],['done',ic('check')+'Prêt','ok']],done:[['prep',ic('undo'),'back','Remettre en préparation']]};
+const CACT={new:n=>ic('play')+(n>1?'Tout commencer':'Commencer'),prep:n=>ic('check')+(n>1?'Tout est prêt':'Terminé'),done:n=>ic('undo')+'Remettre en cours'};
+function itemLi(i,st,btns){return`<li class="is-${st}"><b>${i.q}×</b><span class="nm">${esc(i.n)}${i.f?`<small>↳ ${esc(i.f)}</small>`:''}${i.o&&i.o.length?`<small>${i.o.filter(x=>!/^Sans /.test(x)).map(esc).join(' · ')}</small>`:''}${i.o&&i.o.some(x=>/^Sans /.test(x))?`<small class="sans">${i.o.filter(x=>/^Sans /.test(x)).map(x=>esc(x.toUpperCase())).join(' · ')}</small>`:''}</span>${btns?`<span class="ibt">${BTN[st].map(([to,l,c,ti])=>`<button class="ib ${c}" data-ii="${i.i}" data-to="${to}"${ti?` title="${ti}"`:''}>${l}</button>`).join('')}</span>`:''}</li>`}
+function card(t,col){
+  const all_=(t.items||[]).map((x,i)=>({...x,i})).filter(x=>x.s===sid);
+  if(col==='cancel')return`<article class="tk cancel" data-id="${t.id}"><header><span class="tn">n°${esc(t.num)}</span><span class="tag">${LABEL.cancel}</span><span class="tm" data-at="${esc(t.at)}"></span></header>${t.cust?`<div class="tc">${esc(t.cust)}</div>`:''}<ul>${all_.map(i=>itemLi(i,'new',false)).join('')}</ul>${view!=='display'?`<button class="act" data-act="cancel">${ACT.cancel}</button>`:''}</article>`;
+  const items=all_.filter(i=>istOf(t,i.i)===col),part=items.length<all_.length,tap=view!=='display';
+  return `<article class="tk ${col}" data-id="${t.id}"><header><span class="tn">n°${esc(t.num)}</span><span class="tag">${LABEL[col]}${part?` · ${items.length}/${all_.length}`:''}</span><span class="tm" data-at="${esc(t.at)}"></span></header>
    ${t.cust?`<div class="tc">${esc(t.cust)}</div>`:''}
-   <ul>${items.map(i=>{const is=st==='cancel'?'new':istOf(t,i.i);return`<li class="is-${is}"><b>${i.q}×</b><span class="nm">${esc(i.n)}${i.f?`<small>↳ ${esc(i.f)}</small>`:''}${i.o&&i.o.length?`<small>${i.o.filter(x=>!/^Sans /.test(x)).map(esc).join(' · ')}</small>`:''}${i.o&&i.o.some(x=>/^Sans /.test(x))?`<small class="sans">${i.o.filter(x=>/^Sans /.test(x)).map(x=>esc(x.toUpperCase())).join(' · ')}</small>`:''}</span>${st==='cancel'?'':tap?`<button class="ist s-${is}" data-ii="${i.i}">${is==='done'?ic('check'):''}${IST[is]}</button>`:`<span class="ist s-${is}">${is==='done'?ic('check'):''}${IST[is]}</span>`}</li>`}).join('')}</ul>
-   ${view!=='display'?`<button class="act" data-act="${st}">${ACT[st]}</button>`:''}</article>`;
+   <ul>${items.map(i=>itemLi(i,col,tap&&(items.length>1||col==='prep'))).join('')}</ul>
+   ${tap?`<button class="act" data-col="${col}">${CACT[col](items.length)}</button>`:''}</article>`;
 }
 const isOpen=t=>(t.open||[]).includes(sid);
 function render(){
-  const col={new:[],prep:[],done:[]};
-  for(const t of tickets){const st=stOf(t);
-    if(st==='cancel'){if(isOpen(t))col[(t.st&&t.st[sid])==='prep'?'prep':'new'].push(t)}
-    else if(st==='done'){if(!isOpen(t))col.done.push(t)}
-    else col[st].push(t)}
-  const dt=t=>(t.dt&&t.dt[sid])||t.at;
-  col.done=col.done.sort((a,b)=>dt(a)<dt(b)?1:-1).slice(0,12); // les plus récentes en haut
+  const col={new:[],prep:[],done:[]},dt=t=>(t.dt&&t.dt[sid])||t.at;
+  for(const t of tickets){
+    if(t.cancelled){if(isOpen(t))col.new.push([t,'cancel']);continue}
+    const sts=new Set(mine(t).map(i=>istOf(t,i)));
+    for(const k of ['new','prep'])if(sts.has(k))col[k].push([t,k]);
+    if(sts.has('done'))col.done.push([t,'done'])}
+  col.done=col.done.sort((a,b)=>dt(a[0])<dt(b[0])?1:-1).slice(0,12); // les plus récentes en haut
   const EMPTY={new:'Aucune nouvelle commande',prep:'Rien en préparation',done:'Aucune commande terminée'};
   for(const k in col){const c=document.querySelector(`.col[data-c=${k}]`);
-    c.querySelector('.cl').innerHTML=col[k].length?col[k].map(card).join(''):`<div class="none">${EMPTY[k]}</div>`;
+    c.querySelector('.cl').innerHTML=col[k].length?col[k].map(([t,c])=>card(t,c)).join(''):`<div class="none">${EMPTY[k]}</div>`;
     c.querySelector('.nb').textContent=col[k].length}
   $('#cNew').lastChild.textContent=col.new.length+(col.new.length>1?' nouvelles':' nouvelle');
   $('#cPrep').lastChild.textContent=col.prep.length+' en cours';$('#cDone').lastChild.textContent=col.done.length+' prête'+(col.done.length>1?'s':'');
@@ -213,22 +218,18 @@ function timers(){
 setInterval(timers,1000);
 
 $('#awake').onclick=()=>keepAwake(awake);
-// Toucher le statut d'un produit : À faire → En prépa → Prêt → À faire. La commande suit : tout prêt = terminée.
-function itemTap(b){const id=b.closest('[data-id]').dataset.id,t=tickets.find(x=>x.id===id)||all.get(id);if(!t)return;
-  const ii=+b.dataset.ii,NX={new:'prep',prep:'done',done:'new'},nv=NX[istOf(t,ii)];
-  const idx=(t.items||[]).map((x,i)=>x.s===sid?i:-1).filter(i=>i>=0),is=Object.fromEntries(idx.map(i=>[i,i===ii?nv:istOf(t,i)]));
-  const set={['is.i'+ii]:nv},cur=stOf(t),ch={set};
-  if(idx.every(i=>is[i]==='done')){set['st.'+sid]='done';set['dt.'+sid]=new Date().toISOString();ch.rm={open:sid}}
-  else if(idx.some(i=>is[i]!=='new')||cur==='done'){set['st.'+sid]='prep';if(cur==='done')ch.add={open:sid}}
-  b.disabled=true;api.patch(shop,id,ch)}
-$('#board').onclick=e=>{const it=e.target.closest('[data-ii]');if(it)return itemTap(it);
-  const b=e.target.closest('[data-act]');if(!b)return;const id=b.closest('[data-id]').dataset.id,t=tickets.find(x=>x.id===id);if(!t)return;
-  b.disabled=true;const st=b.dataset.act,mine=(t.items||[]).map((x,i)=>x.s===sid?i:-1).filter(i=>i>=0);
-  const all_=v=>Object.fromEntries(mine.map(i=>['is.i'+i,v]));
-  if(st==='new')api.patch(shop,id,{set:{['st.'+sid]:'prep'}});
-  else if(st==='prep')api.patch(shop,id,{set:{['st.'+sid]:'done',['dt.'+sid]:new Date().toISOString(),...all_('done')},rm:{open:sid}});
-  else if(st==='done')api.patch(shop,id,{set:{['st.'+sid]:'prep',...all_('prep')},add:{open:sid}});
-  else api.patch(shop,id,{rm:{open:sid}});
+// Enregistre le statut de tous les produits de cet écran ; la commande suit (tout prêt = terminée).
+function setItems(t,chg){const idx=mine(t),is=Object.fromEntries(idx.map(i=>[i,chg[i]||istOf(t,i)]));
+  const set=Object.fromEntries(idx.map(i=>['is.i'+i,is[i]])),ch={set},v=idx.map(i=>is[i]),was=stOf(t);
+  if(v.every(x=>x==='done')){set['st.'+sid]='done';set['dt.'+sid]=new Date().toISOString();ch.rm={open:sid}}
+  else{set['st.'+sid]=v.some(x=>x!=='new')?'prep':'new';if(v.includes('done'))set['dt.'+sid]=new Date().toISOString();if(was==='done')ch.add={open:sid}}
+  api.patch(shop,t.id,ch)}
+$('#board').onclick=e=>{const b=e.target.closest('[data-ii],[data-col],[data-act]');if(!b)return;
+  const id=b.closest('[data-id]').dataset.id,t=tickets.find(x=>x.id===id)||all.get(id);if(!t)return;b.disabled=true;
+  if(b.dataset.ii)return setItems(t,{[b.dataset.ii]:b.dataset.to});
+  if(b.dataset.col){const c=b.dataset.col,to={new:'prep',prep:'done',done:'prep'}[c];
+    return setItems(t,Object.fromEntries(mine(t).filter(i=>istOf(t,i)===c).map(i=>[i,to])))}
+  api.patch(shop,id,{rm:{open:sid}}); // commande annulée : retirer
 };
 
 function net(){const e=$('#net');if(api?.mode==='local'){e.hidden=false;e.className='pill warn';e.textContent='Mode test (ce navigateur)'}
